@@ -279,6 +279,43 @@ test('packed preflight works without a methodology checkout or vocabulary', asyn
   assert.equal(refused.status, 2);
   assert.match(refused.stderr, /separate workspaces/);
   assert.equal(await readFile(join(root, '.git/config'), 'utf8'), before);
+  const { createHash } = await import('node:crypto');
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  const history = git(repo, 'rev-parse', 'v8.0.0^{commit}');
+  assert.equal(history.status, 0, 'QUALIFICATION BLOCKER: v8.0.0 history unavailable');
+  t.diagnostic(JSON.stringify({ head: git(repo, 'rev-parse', 'HEAD').stdout.trim(),
+    historical_head: history.stdout.trim(), package: JSON.parse(packed.stdout)[0].id,
+    archive_sha256: hash(await readFile(archive)) }));
+  for (const revision of ['candidate', history.stdout.trim()]) {
+    for (const path of ['tools/knowledge_store_lint.py', 'transitrix/skills/knowledge-store/SKILL.md']) {
+      const old = revision === 'candidate' ? null : spawnSync('git', ['-C', repo, 'show', `${revision}:${path}`]);
+      if (old) assert.equal(old.status, 0, `QUALIFICATION BLOCKER: missing ${path}`);
+      const bytes = old ? old.stdout : await readFile(join(repo, path));
+      await put(root, `artifacts/${revision}/${path}`, bytes);
+      t.diagnostic(JSON.stringify({ revision, path, sha256: hash(bytes) }));
+    }
+  }
+  const store = await workspace(t);
+  const original = Buffer.from('Original interview\r\nRetained bytes.\r\n');
+  await put(store, 'sources/upload.original.md', original);
+  await put(store, 'sources/upload.md', `---\ntype: source-document\nsource: /sources/upload.original.md\nsource_hash: sha256:${hash(original)}\n---\n[Original](/sources/upload.original.md)\n`);
+  for (const [label, expected, diagnostic] of [
+    ['retained', 0, /Errors: 0/], ['changed', 1, /KS-004/], ['missing', 1, /KS-007/],
+  ]) {
+    if (label === 'changed') await put(store, 'sources/upload.original.md', 'changed bytes');
+    if (label === 'missing') await rm(join(store, 'sources/upload.original.md'));
+    const beforeCheck = await snapshot(store);
+    const commands = [[process.execPath, binary, 'check', store, '--profile', 'knowledge-store'],
+      [process.env.PYTHON || 'python3', join(root, 'artifacts/candidate/tools/knowledge_store_lint.py'), store]];
+    for (const [index, command] of commands.entries()) {
+      const result = spawnSync(command[0], command.slice(1), { cwd: store, encoding: 'utf8' });
+      t.diagnostic(JSON.stringify({ label, command, expected: index ? expected : 0, actual: result.status, stdout: result.stdout, stderr: result.stderr }));
+      assert.equal(result.status, index ? expected : 0, result.stderr);
+      if (index) assert.match(result.stdout, diagnostic);
+    }
+    assert.deepEqual(await snapshot(store), beforeCheck);
+    if (label === 'retained') assert.deepEqual(await readFile(join(store, 'sources/upload.original.md')), original);
+  }
 });
 
 for (const type of ['type: source-document # retained', '"type": "source-document"', "type: 'source-document'"]) {

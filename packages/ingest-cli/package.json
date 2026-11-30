@@ -7,6 +7,9 @@
     "transitrix-ingest": "./ingest.mjs",
     "transitrix-intake-profile": "./intake-profile.mjs"
   },
+  "scripts": {
+    "qualify": "node --test src/intake-profile.test.mjs && python3 ../../transitrix/skills/knowledge-store/tests/test_knowledge_store_integrity.py"
+  },
   "engines": {
     "node": ">=20"
   },
