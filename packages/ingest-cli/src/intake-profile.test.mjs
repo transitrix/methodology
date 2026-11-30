@@ -259,6 +259,25 @@ if [ "$2" = check-signal ]; then echo '{"proceed":false}'; fi
 test('packed preflight works without a methodology checkout or vocabulary', async t => {
   const root = await workspace(t);
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  // Emit before packing so a failed prerequisite still leaves tool identities.
+  // The sealed runner must reconcile its own pins; this is not a bypass.
+  const { createHash: toolHash } = await import('node:crypto');
+  const digest = bytes => toolHash('sha256').update(bytes).digest('hex');
+  t.diagnostic(JSON.stringify({ prerequisite: 'node', executable: process.execPath,
+    version: process.version, sha256: digest(await readFile(process.execPath)) }));
+  for (const [command, args] of [[npm, ['--version']], ['git', ['--version']],
+    [process.env.PYTHON || 'python3', ['--version']]]) {
+    const result = spawnSync(command, args, { encoding: 'utf8' });
+    t.diagnostic(JSON.stringify({ prerequisite: command, command: [command, ...args],
+      actual: result.status, stdout: result.stdout, stderr: result.stderr,
+      error: result.error?.message }));
+    assert.equal(result.status, 0, `QUALIFICATION BLOCKER: ${command} unavailable`);
+  }
+  const delta = git(repo, 'diff', '--binary', 'HEAD', '--');
+  assert.equal(delta.status, 0, delta.stderr);
+  t.diagnostic(JSON.stringify({ head: git(repo, 'rev-parse', 'HEAD').stdout.trim(),
+    tracked_delta_sha256: digest(delta.stdout),
+    workspace_status: git(repo, 'status', '--porcelain=v1', '--untracked-files=all').stdout }));
   const cache = join(root, 'cache');
   const packed = spawnSync(npm, ['pack', fileURLToPath(new URL('../', import.meta.url)),
     '--pack-destination', root, '--cache', cache, '--ignore-scripts', '--json'], { encoding: 'utf8' });
