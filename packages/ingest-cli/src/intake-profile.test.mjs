@@ -287,7 +287,8 @@ test('packed preflight works without a methodology checkout or vocabulary', asyn
     historical_head: history.stdout.trim(), package: JSON.parse(packed.stdout)[0].id,
     archive_sha256: hash(await readFile(archive)) }));
   for (const revision of ['candidate', history.stdout.trim()]) {
-    for (const path of ['tools/knowledge_store_lint.py', 'transitrix/skills/knowledge-store/SKILL.md']) {
+    for (const path of ['tools/knowledge_store_lint.py', 'transitrix/skills/knowledge-store/SKILL.md',
+      'packages/ingest-cli/intake-profile.mjs', 'packages/ingest-cli/src/intake-profile.mjs']) {
       const old = revision === 'candidate' ? null : spawnSync('git', ['-C', repo, 'show', `${revision}:${path}`]);
       if (old) assert.equal(old.status, 0, `QUALIFICATION BLOCKER: missing ${path}`);
       const bytes = old ? old.stdout : await readFile(join(repo, path));
@@ -296,6 +297,38 @@ test('packed preflight works without a methodology checkout or vocabulary', asyn
     }
   }
   const store = await workspace(t);
+  const legacy = '_intake/processed/interview.md';
+  const card = '---\ntype: source-document\nsource: https://example.org/interview\nconfidence: assumed\n---\n';
+  await put(store, legacy, card);
+  await put(store, 'knowledge/fact.md', `---\ntype: insight\nsource: /${legacy}\nconfidence: observed\n---\nFact\n`);
+  async function probe(label, revision, expected, diagnostic) {
+    const unchanged = await snapshot(store);
+    const preflight = revision === 'candidate' ? binary :
+      join(root, 'artifacts', revision, 'packages/ingest-cli/intake-profile.mjs');
+    const commands = [[process.execPath, preflight, 'check', store, '--profile', 'knowledge-store'],
+      [process.env.PYTHON || 'python3', join(root, 'artifacts', revision, 'tools/knowledge_store_lint.py'), store]];
+    for (const [index, command] of commands.entries()) {
+      const result = spawnSync(command[0], command.slice(1), { cwd: store, encoding: 'utf8' });
+      t.diagnostic(JSON.stringify({ label, revision, command, expected: expected[index],
+        actual: result.status, stdout: result.stdout, stderr: result.stderr, error: result.error?.message }));
+      assert.equal(result.status, expected[index], `${result.stdout}${result.stderr}`);
+      if (index && diagnostic) assert.match(result.stdout, diagnostic);
+    }
+    assert.deepEqual(await snapshot(store), unchanged);
+  }
+  await probe('legacy', 'candidate', [0, 0], /KS-013/);
+  await probe('legacy', history.stdout.trim(), [0, 0]);
+  await put(store, 'sources/interview.md', card);
+  await put(store, legacy, '---\ntype: source-redirect\nredirect_to: /sources/interview.md\n---\n[Source](/sources/interview.md)\n');
+  await probe('moved with redirect', 'candidate', [0, 0], /KS-013/);
+  await probe('moved with redirect', history.stdout.trim(), [2, 1], /KS-003/);
+  await rm(join(store, legacy));
+  await probe('missing redirect', 'candidate', [0, 1], /KS-007/);
+  await put(store, 'knowledge/fact.md', '---\ntype: insight\nsource: /_intake/processed/missing.md\nconfidence: observed\n---\n');
+  await probe('dangling citation', 'candidate', [0, 1], /KS-007/);
+  await probe('dangling citation', history.stdout.trim(), [0, 0]);
+  await rm(join(store, 'knowledge'), { recursive: true });
+  await rm(join(store, 'sources'), { recursive: true });
   const original = Buffer.from('Original interview\r\nRetained bytes.\r\n');
   await put(store, 'sources/upload.original.md', original);
   await put(store, 'sources/upload.md', `---\ntype: source-document\nsource: /sources/upload.original.md\nsource_hash: sha256:${hash(original)}\n---\n[Original](/sources/upload.original.md)\n`);

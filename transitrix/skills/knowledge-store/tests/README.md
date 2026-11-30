@@ -15,3 +15,24 @@ Run locally with Node.js ≥20 and Python 3:
 pip install pyyaml
 python transitrix/skills/knowledge-store/tests/test_knowledge_store_integrity.py
 ```
+
+## Installed-artifact qualification
+
+Run `npm --prefix packages/ingest-cli run qualify` from the candidate checkout;
+retain its complete output with the commit and working-tree diff. Requires npm,
+Git, Node >=20, Python 3, PyYAML and local v8.0.0 history. Missing historical
+artifacts are blockers, not skips. The test installs a locally packed candidate
+preflight and records package/hash identities, copied skill/linter identities,
+commands and expected/actual results. Historical tools are exact source
+snapshots, not qualified registry packages.
+
+Obtain matched Methodology Ingest preflight, Knowledge Store skill and linter
+before moving source cards or validating the migrated layout. Preserve explicit
+legacy redirects. Update the separately vendored whole-repository validator as
+required. This does not establish support in Studio's separately released CLI.
+
+The sealed project check currently stops before tests with `Methodology check
+tool drift: node`. The runner owner must restore the sealed Node executable or
+reconcile its pin; product tests cannot repair that prerequisite. A successful
+qualification run, project-standard checks and independent review remain gates;
+no release readiness or adoption is inferred from patch applicability.
