@@ -52,3 +52,35 @@ entry with the active runtime, `npm_node_identity`, and PATH candidates to
 distinguish an npm-selected runtime from the sealed runner's runtime. Obtain
 the approved path and digest from the runner owner; a matching version string
 alone does not satisfy the byte-level pin.
+
+When the check fails before Node can start, do not bootstrap triage through
+npm. Run this from the checkout in the failing check's environment (same PATH
+and user). Append the runner owner's exact sealed Node path after `-` if known:
+
+```bash
+/usr/bin/python3 -I - /usr/bin/node /usr/local/bin/node <<'PY'
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+
+paths = [shutil.which("node"), *sys.argv[1:]]
+paths += [str(Path(p or ".") / "node") for p in os.get_exec_path()]
+records = []
+for value in dict.fromkeys(paths):
+    record = {"path": value}
+    try:
+        if value is None:
+            raise FileNotFoundError("node not found on PATH")
+        executable = Path(value).resolve(strict=True)
+        record.update(executable=str(executable),
+                      sha256=hashlib.sha256(executable.read_bytes()).hexdigest())
+    except OSError as error:
+        record["error"] = str(error)
+    records.append(record)
+print(json.dumps({"PATH": os.environ.get("PATH"), "candidates": records}, indent=2))
+PY
+```
+
