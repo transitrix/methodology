@@ -36,3 +36,11 @@ tool drift: node`. The runner owner must restore the sealed Node executable or
 reconcile its pin; product tests cannot repair that prerequisite. A successful
 qualification run, project-standard checks and independent review remain gates;
 no release readiness or adoption is inferred from patch applicability.
+
+For runner triage, run `npm --prefix packages/ingest-cli run diagnose:tools`
+in the failing runner environment. This standalone diagnostic does not require
+historical artifacts or execute qualification: it reports the resolved Node
+executable, byte-level SHA-256, version and PATH. Compare that identity with the
+sealed runner's approved Node pin before restoring the binary or reconciling
+the pin. Retain both identities and rerun project-standard and qualification;
+the diagnostic neither changes the pin nor bypasses its assertion.

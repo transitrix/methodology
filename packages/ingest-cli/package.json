@@ -8,6 +8,7 @@
     "transitrix-intake-profile": "./intake-profile.mjs"
   },
   "scripts": {
+    "diagnose:tools": "node --input-type=module -e 'import {realpathSync,readFileSync} from \"node:fs\"; import {createHash} from \"node:crypto\"; const executable=realpathSync(process.execPath); console.log(JSON.stringify({tool:\"node\",executable,version:process.version,sha256:createHash(\"sha256\").update(readFileSync(executable)).digest(\"hex\"),PATH:process.env.PATH},null,2));'",
     "qualify": "node --test src/intake-profile.test.mjs && python3 ../../transitrix/skills/knowledge-store/tests/test_knowledge_store_integrity.py"
   },
   "engines": {
