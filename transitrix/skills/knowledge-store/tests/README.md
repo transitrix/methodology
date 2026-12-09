@@ -44,3 +44,11 @@ executable, byte-level SHA-256, version and PATH. Compare that identity with the
 sealed runner's approved Node pin before restoring the binary or reconciling
 the pin. Retain both identities and rerun project-standard and qualification;
 the diagnostic neither changes the pin nor bypasses its assertion.
+
+If the sealed check uses an absolute Node path, pass that exact path explicitly:
+`npm --prefix packages/ingest-cli run diagnose:tools -- /absolute/path/to/node`.
+`requested_candidates` hashes those files without executing them; compare its
+entry with the active runtime, `npm_node_identity`, and PATH candidates to
+distinguish an npm-selected runtime from the sealed runner's runtime. Obtain
+the approved path and digest from the runner owner; a matching version string
+alone does not satisfy the byte-level pin.
