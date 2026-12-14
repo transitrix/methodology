@@ -183,6 +183,7 @@ The mode table. For each registry element TYPE: its mode (§1), its `notation` s
 | `RULE` | standalone | `rule` | business | `02_business/rules/` | §7.12 (worked-example precedent) |
 | `REGISTRY` | standalone (rows inline, canonical-by-containment, promotable) | `registry` | business | `02_business/registries/` | §7.19 (no dedicated spec) |
 | `APPLICATION` | standalone | `application` | application | `03_application/applications/` | §7.7 + [views/10-applications.md](./views/diagrams/10-applications.md) |
+| `APPLICATION_COMPONENT` | standalone | `application-component` | application | `03_application/application-components/` | §7.7a |
 | `INTEGRATION` | view-defined → standalone (promotable) | `integration` | application | `03_application/integrations/` | §7.8 + [views/10-applications.md](./views/diagrams/10-applications.md) |
 | `CHANGE` | standalone | `change` | implementation | `05_implementation/changes/` | §7.3 + [views/02-dgca.md](./views/diagrams/02-dgca.md) |
 | `ACTION` | standalone | `action` | implementation | `05_implementation/actions/` | §7.4 + [elements/24-action.md](elements/24-action.md) |
@@ -459,6 +460,17 @@ Inline shape (catalogue entry): [views/09-products.md](./views/diagrams/09-produ
 | `maturity` | no | integer | CMM level 1–5. **Time-varying** — sidecar. |
 
 Inline shape (catalogue entry): [views/10-applications.md](./views/diagrams/10-applications.md) §5. The catalogue's operational `status` and the time-varying fields above follow [CONTRACT.md](CONTRACT.md) §9.
+
+### 7.7a Application composition contract 1 — unreleased next-MAJOR candidate
+
+APPLICATION_COMPONENT is a software part, not an APPLICATION alias. Use the §3
+envelope, `notation: application-component`, §1 ID grammar and one `<ID>.yaml`
+under `canon/elements/03_application/application-components/`. Identity is unique
+within the catalogue from creation and survives transfer. No subtype or extra
+per-TYPE fields are defined. CONTRACT §§6–7 govern admission and lifecycle.
+Proposed drafts may be parentless; workflow `status: draft` does not override
+admission. Admitted components require one admitted parent throughout their
+lifetime under Relations contract 1, never an inline parent field.
 
 ### 7.8 `INTEGRATION` — `03_application/integrations/` (promotable; nested-in-view in v1)
 

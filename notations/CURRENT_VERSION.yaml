@@ -6,3 +6,6 @@
 # script's V1 check. See notations/CONTRACT.md §10 for the versioning and
 # compatibility policy this pin follows.
 methodology_version: "8.0.0"
+# Application composition contract 1 is an unreleased next-MAJOR candidate,
+# identified by its exact reviewed source commit, not this released pin.
+# Coordinated release preparation must update all pins before publication.

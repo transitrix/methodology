@@ -8,6 +8,41 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Qualification status
+
+- The supplied project-standard result for
+  `cf99b78fa373030e8369826aae293f97f7b45ab8` is successful. The failures
+  below describe earlier exact-head runs, not the current check status.
+  This success does not establish component registration, temporal conformance,
+  Studio acceptance, independent review approval, or release readiness. Any
+  subsequent source change requires checks and review on its own exact head.
+
+- Earlier application-component/composition verification was blocked: the sealed
+  project-standard check at `be2d5de8067e0b1b939f2315932a1fbb6bc6119a`
+  stopped at the Node executable SHA-256 integrity assertion (`Methodology check
+  tool drift: node`), before source checks ran. This is not a source-validation
+  failure or a passing qualification. The check-environment owner must reconcile
+  the executable with the sealed tool identity and rerun the unchanged gate on
+  the resulting exact source head. Do not weaken the integrity assertion or infer
+  temporal conformance, Studio acceptance, or release readiness from this run.
+
+- The repeated sealed check at `7f3d599e16ae96d2443ed6a9400d7018231c02a1`
+  also exited 1 at the same Node integrity assertion, before source checks.
+  Its output SHA-256 is
+  `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`.
+  This confirms the environment blocker persists; it does not identify a source
+  defect. Repair requires the check-environment owner, outside the permitted
+  source paths. No source assertion has been relaxed and no review approval or
+  successful qualification is claimed.
+
+- At `732dfaa8ddee2d75d738150649667b3599edb065`, the sealed gate again
+  stopped before source validation with `Methodology check tool drift: node`
+  (exit 1; output SHA-256
+  `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`).
+  The traceback identifies the executable-integrity preflight, not a source
+  assertion. No in-scope source repair can reconcile that executable identity;
+  that run established neither qualification nor independent review approval.
+
 ### Changed
 
 - Replace four expiring diagnostic-registry exemptions with checked historical

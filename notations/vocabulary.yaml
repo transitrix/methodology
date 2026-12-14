@@ -176,6 +176,11 @@ element_types:
     layer: 03_application
     folder: 03_application/applications/
     promotable: false
+  APPLICATION_COMPONENT:
+    mode: standalone
+    layer: 03_application
+    folder: 03_application/application-components/
+    promotable: false
   INTEGRATION:
     mode: view-defined
     layer: 03_application
@@ -294,6 +299,9 @@ field_types: [INTERVIEW, SURVEY, OBSERVATION, DRAFT]
 
 relation_types:
 
+  composition:
+    from: [APPLICATION, APPLICATION_COMPONENT]
+    to: [APPLICATION_COMPONENT]
   parent:
     from: [CAPABILITY]
     to: [CAPABILITY]
