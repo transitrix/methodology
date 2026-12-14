@@ -519,6 +519,9 @@ class TransitrixLinter:
 
     def _check_policies(self):
         """Check organizational policies (e.g., Active elements must have owner)."""
+        issues, _ = self._composition_graph()
+        for issue in issues:
+            self.errors.append(LintError('canon/relations/*', 0, str(issue), 'error'))
         for element_id, element_data in self.elements.items():
             metadata = element_data.get('metadata', {})
             status = metadata.get('status')
@@ -531,6 +534,97 @@ class TransitrixLinter:
                     message=f"POLICY: Element '{element_id}' has status '{status}' but no owner assigned",
                     severity="warning"
                 ))
+
+    def composition(self, identity, day, reverse=False):
+        """Unreleased composition candidate 1: validated dated retrieval."""
+        issues, edges = self._composition_graph()
+        grouped = {}
+        if not issues:
+            for rid, source, target, start, end in edges:
+                if start <= day <= end and (target if reverse else source) == identity:
+                    grouped.setdefault(source if reverse else target, []).append(rid)
+        return dict(complete=not issues, diagnostics=issues, items=[
+            dict(id=k, relations=sorted(grouped[k])) for k in sorted(grouped)])
+
+    def _composition_graph(self):
+        """Inclusive change-point validation; legacy kinds remain untouched."""
+        from datetime import date, timedelta
+        issues, edges, windows = [], [], {}
+        def admitted(r):
+            return (r.get('zone') == 'canon' and r.get('admitted_at') and r.get('admitted_by')
+                    and all(r.get('gate_checks', {}).get(k) == 'pass'
+                            for k in ('uniqueness', 'consistency', 'completeness')))
+        def window(r):
+            a, b = r['valid_from'] or '0001-01-01', r['valid_to'] or '9999-12-31'
+            date.fromisoformat(a), date.fromisoformat(b)
+            if a > b:
+                raise ValueError('reversed lifecycle')
+            return a, b
+        def report(code, ids, rels, at, expected, actual):
+            issues.append(dict(code=code, ids=ids, relations=rels, witness=at,
+                               path='composition.parent_coverage' if expected == 'exactly one parent' else 'composition.from/to', expected=expected, actual=actual))
+        for key, r in self.elements.items():
+            if admitted(r) and key.split('-')[0] in ('APPLICATION', 'APPLICATION_COMPONENT'):
+                try:
+                    windows[key] = window(r)
+                except (KeyError, TypeError, ValueError):
+                    report('SCHEMA_INVALID', [key], [], r.get('valid_from'), 'valid lifecycle', 'invalid')
+        for rid, r in self.relations.items():
+            if r.get('type') != 'composition' or not admitted(r):
+                continue
+            a, b = r.get('from'), r.get('to')
+            if (not isinstance(a, str) or not isinstance(b, str) or a not in windows or b not in windows
+                    or a.split('-')[0] not in ('APPLICATION', 'APPLICATION_COMPONENT')
+                    or not b.startswith('APPLICATION_COMPONENT-')):
+                report('REL-002', [a, b], [rid], r.get('valid_from'), 'admitted typed endpoints', 'invalid')
+                continue
+            try:
+                start, end = window(r)
+            except (KeyError, TypeError, ValueError):
+                report('SCHEMA_INVALID', [a, b], [rid], r.get('valid_from'), 'valid window', 'invalid')
+                continue
+            if any(start < windows[x][0] or end > windows[x][1] for x in (a, b)):
+                report('REL-003', [a, b], [rid], start, 'contained window', [start, end])
+                continue
+            edges.append((rid, a, b, start, end))
+        bounds = list(windows.values()) + [(e[3], e[4]) for e in edges]
+        points = {a for a, b in bounds} | {(date.fromisoformat(b) + timedelta(days=1)).isoformat()
+                                                 for a, b in bounds if b < '9999-12-31'}
+        for at in sorted(points):
+            active = [e for e in edges if e[3] <= at <= e[4]]
+            for key, (start, end) in windows.items():
+                parents = [e for e in active if e[2] == key]
+                if key.startswith('APPLICATION_COMPONENT-') and start <= at <= end and len(parents) != 1:
+                    evidence = parents or [e for e in edges if e[2] == key]
+                    report('SCHEMA_INVALID', [key] + [e[1] for e in evidence], sorted(e[0] for e in evidence),
+                           at, 'exactly one parent', len(parents))
+            adjacency = {}
+            for e in active:
+                adjacency.setdefault(e[1], []).append(e)
+            finished = set()
+            for key in windows:
+                if key in finished:
+                    continue
+                path, rels, positions = [key], [], {key: 0}
+                stack = [iter(adjacency.get(key, []))]
+                while stack:
+                    e = next(stack[-1], None)
+                    if e is None:
+                        node = path.pop()
+                        positions.pop(node)
+                        finished.add(node)
+                        stack.pop()
+                        if rels:
+                            rels.pop()
+                    elif e[2] in positions:
+                        i = positions[e[2]]
+                        report('SCHEMA_INVALID', path[i:], rels[i:] + [e[0]], at, 'acyclic ownership', 'cycle')
+                    elif e[2] not in finished:
+                        positions[e[2]] = len(path)
+                        path.append(e[2])
+                        rels.append(e[0])
+                        stack.append(iter(adjacency.get(e[2], [])))
+        return issues, edges
 
     def _report_errors(self):
         """Print error report."""

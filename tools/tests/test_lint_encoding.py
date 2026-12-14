@@ -172,6 +172,7 @@ def check_lint_rel_deprecated_source():
 
 
 def main():
+    check_composition_contract()
     check_lint_clean()
     check_lint_error()
     check_lint_warning()
@@ -191,6 +192,122 @@ def main():
     print("PASS: all encoding regression checks passed.")
     return 0
 
+
+def check_composition_contract():
+    """Candidate 1 oracle; spec baseline 7b5f65a96fbf42a0ee01966dad6d02c17e807a21."""
+    import importlib.util
+    import yaml
+    spec = importlib.util.spec_from_file_location('composition_lint', LINT)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    crm, ops = 'APPLICATION-CRM-1', 'APPLICATION-OPERATIONS-1'
+    imp, parser, dedup = ['APPLICATION_COMPONENT-' + n + '-1' for n in ('IMPORT', 'CSV-PARSER', 'DEDUPLICATION')]
+    def record(i):
+        return dict(id=i, zone='canon', admitted_at='2026-01-01', admitted_by='synthetic',
+                    gate_checks=dict.fromkeys(('uniqueness', 'consistency', 'completeness'), 'pass'),
+                    valid_from='2026-01-01', valid_to=None)
+    elements = [record(i) for i in (crm, ops, imp, parser, dedup)]
+    def edge(n, a, b, start='2026-01-01', end=None):
+        r = record('REL-SYN-' + str(n))
+        r.update(type='composition', valid_from=start, valid_to=end, **{'from': a, 'to': b})
+        return r
+    relations = [edge(1, crm, imp, end='2026-04-15'), edge(2, ops, imp, '2026-04-16'), edge(3, imp, parser), edge(4, crm, dedup)]
+    with tempfile.TemporaryDirectory() as root:
+        for folder, records in [('elements', elements), ('relations', relations)]:
+            for r in records:
+                _write(os.path.join(root, 'canon', folder, r['id'] + '.yaml'), yaml.safe_dump(r))
+        lint = module.TransitrixLinter(root)
+        lint._load_elements()
+        lint._load_relations()
+        check(not lint._composition_graph()[0], 'baseline composition')
+        for day, owner, rid in [('2026-04-15', crm, 'REL-SYN-1'), ('2026-04-16', ops, 'REL-SYN-2'), ('2026-04-17', ops, 'REL-SYN-2')]:
+            check(lint.composition(imp, day, True)['items'] == [dict(id=owner, relations=[rid])], 'reverse ' + day)
+            expected = [dict(id=imp, relations=[rid])] + ([dict(id=dedup, relations=['REL-SYN-4'])] if owner == crm else [])
+            check(lint.composition(owner, day)['items'] == sorted(expected, key=lambda x: x['id']), 'forward ' + day)
+            check(lint.composition(imp, day)['items'] == [dict(id=parser, relations=['REL-SYN-3'])], 'parser stable')
+        for start, witness in [('2026-04-15', '2026-04-15'), ('2026-04-17', '2026-04-16')]:
+            lint.relations['REL-SYN-2']['valid_from'] = start
+            issues = lint._composition_graph()[0]
+            check(any(d['code'] == 'SCHEMA_INVALID' and d['witness'] == witness for d in issues), 'transfer diagnostic')
+            check(not lint.composition(imp, witness)['items'], 'no arbitrary parent')
+        check(any(d['witness'] == '2026-04-16' and d['path'] == 'composition.parent_coverage'
+                  and set(d['relations']) == {'REL-SYN-1', 'REL-SYN-2'}
+                  and {imp, crm, ops} <= set(d['ids']) for d in issues), 'gap bounding evidence')
+        lint.relations['REL-SYN-2']['valid_from'] = '2026-04-16'
+        del lint.relations['REL-SYN-3']
+        check(any(d['ids'] == [parser] and d['witness'] == '2026-01-01'
+                  and d['expected'] == 'exactly one parent' and d['actual'] == 0
+                  for d in lint._composition_graph()[0]), 'admitted orphan')
+        lint.elements[parser]['zone'] = 'draft'
+        check(not lint._composition_graph()[0], 'draft parentlessness')
+        lint.elements[parser]['zone'] = 'canon'
+        lint.relations = {r['id']: r for r in [edge(10, crm, imp, end='2026-04-15'), edge(11, imp, parser, end='2026-04-15'), edge(12, crm, parser, '2026-04-16'), edge(13, parser, imp, '2026-04-16'), edge(14, crm, dedup)]}
+        check(not lint._composition_graph()[0], 'disjoint reversal complete coverage')
+        import copy
+        baseline_elements = copy.deepcopy(lint.elements)
+        baseline_relations = copy.deepcopy(lint.relations)
+        def negative(label, mutate, code, ids, rels, witness):
+            lint.elements = copy.deepcopy(baseline_elements)
+            lint.relations = copy.deepcopy(baseline_relations)
+            mutate()
+            diagnostics = lint._composition_graph()[0]
+            check(any(d['code'] == code and set(ids) <= set(d['ids'])
+                      and set(rels) <= set(d['relations']) and d['witness'] == witness
+                      and d['path'] and 'expected' in d and 'actual' in d
+                      for d in diagnostics), label + ': diagnostic evidence')
+            result = lint.composition(imp, witness, True)
+            check(not result['complete'] and not result['items'], label + ': fail closed')
+        def change_edge(**fields):
+            lint.relations['REL-SYN-10'].update(fields)
+        for label, target in [('unresolved', 'APPLICATION_COMPONENT-MISSING-1'),
+                              ('wrong type', crm)]:
+            negative(label, lambda target=target: change_edge(to=target), 'REL-002',
+                     [crm, target], ['REL-SYN-10'], '2026-01-01')
+        negative('unadmitted', lambda: lint.elements[crm].update(zone='draft'),
+                 'REL-002', [crm, imp], ['REL-SYN-10'], '2026-01-01')
+        negative('self link', lambda: change_edge(**{'from': imp}), 'SCHEMA_INVALID',
+                 [imp], ['REL-SYN-10'], '2026-01-01')
+        for label, source in [('duplicate', crm), ('concurrent parents', ops)]:
+            negative(label, lambda source=source: lint.relations.update(
+                {'REL-SYN-99': edge(99, source, imp, end='2026-04-15')}),
+                'SCHEMA_INVALID', [imp, crm, source], ['REL-SYN-10', 'REL-SYN-99'], '2026-01-01')
+        negative('finite endpoint', lambda: lint.elements[imp].update(valid_to='2026-04-14'),
+                 'REL-003', [crm, imp], ['REL-SYN-10'], '2026-01-01')
+        negative('historical tail', lambda: lint.elements[imp].update(valid_from=None),
+                 'SCHEMA_INVALID', [imp], ['REL-SYN-10', 'REL-SYN-13'], '0001-01-01')
+        negative('future tail', lambda: lint.relations['REL-SYN-13'].update(valid_to='2027-01-01'),
+                 'SCHEMA_INVALID', [imp], ['REL-SYN-10', 'REL-SYN-13'], '2027-01-02')
+        negative('unbounded containment', lambda: change_edge(valid_from=None),
+                 'REL-003', [crm, imp], ['REL-SYN-10'], '0001-01-01')
+        def cycle():
+            lint.relations = {r['id']: r for r in
+                [edge(20, imp, parser), edge(21, parser, dedup), edge(22, dedup, imp)]}
+        negative('three component cycle', cycle, 'SCHEMA_INVALID',
+                 [imp, parser, dedup], ['REL-SYN-20', 'REL-SYN-21', 'REL-SYN-22'], '2026-01-01')
+        chain = ['APPLICATION_COMPONENT-DEEP-' + str(i)
+                 for i in range(sys.getrecursionlimit() + 50)]
+        lint.elements = {i: record(i) for i in [crm] + chain}
+        lint.relations = {r['id']: r for r in
+                          [edge(i, a, b) for i, (a, b) in
+                           enumerate(zip([crm] + chain, chain))]}
+        check(not lint._composition_graph()[0], 'deep valid chain')
+        check(lint.composition(chain[-1], '2026-01-01', True)['complete'],
+              'deep valid chain retrieval')
+        lint.relations['REL-SYN-0']['from'] = chain[-1]
+        diagnostics = lint._composition_graph()[0]
+        check(any(d['expected'] == 'acyclic ownership'
+                  and set(d['ids']) == set(chain)
+                  and set(d['relations']) == set(lint.relations)
+                  and d['witness'] == '2026-01-01' for d in diagnostics),
+              'deep cycle evidence')
+        result = lint.composition(chain[-1], '2026-01-01', True)
+        check(not result['complete'] and not result['items'], 'deep cycle fail closed')
+        revision = subprocess.run(['git', '-C', REPO_ROOT, 'rev-parse', 'HEAD'],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        print('Unreleased composition candidate-contract-1 assertions completed; '
+              f'Methodology head {revision}; '
+              'spec blob dfc8ffc2e1b7dc6b8aa50236dfa03ea8ce70d181')
 
 if __name__ == "__main__":
     sys.exit(main())
