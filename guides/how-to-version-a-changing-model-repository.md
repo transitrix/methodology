@@ -81,3 +81,16 @@ For eligible modelled releases, [`assembled_on`](how-a-release-records-the-syste
 For generated documents, follow [recipe and render versioning](how-a-document-is-versioned.md) and [preservation of issued versions](how-to-preserve-issued-document-versions.md). A recipe version, model baseline and document issue answer different questions. Preserve the issued bytes: regeneration, especially with generated prose, need not reproduce them exactly.
 
 The useful retrieval questions are concrete: which model and rules produced this document; which tool versions were used for this build; and which issued outputs need assessment after a relevant input is found defective? Traceable provenance supports that assessment. It does not by itself prove compatibility, correctness or compliance.
+
+## Application composition candidate migration
+
+Candidate contract 1 requires a future MAJOR release because composition expands
+the closed REL enum. Keep the released 8.0.0 pin until coordinated preparation.
+Existing valid records require no field rewrite. Older consumers may reject the
+component TYPE or report REL-001 for composition; recognition is not enforcement.
+Retain a baseline, review standalone parts and explicit ownership windows, then
+validate full lifetime coverage before admission. Never automatically retype
+applications or infer composition from drawings or shared consumption.
+Transfer preserves the component ID: end the old link and start its successor
+on the next calendar day. Publication, installation and live migration require
+separate authority.
