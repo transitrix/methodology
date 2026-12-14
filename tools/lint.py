@@ -555,7 +555,7 @@ class TransitrixLinter:
                     and all(r.get('gate_checks', {}).get(k) == 'pass'
                             for k in ('uniqueness', 'consistency', 'completeness')))
         def window(r):
-            a, b = r['valid_from'], r['valid_to'] or '9999-12-31'
+            a, b = r['valid_from'] or '0001-01-01', r['valid_to'] or '9999-12-31'
             date.fromisoformat(a), date.fromisoformat(b)
             if a > b:
                 raise ValueError('reversed lifecycle')

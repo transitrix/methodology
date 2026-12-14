@@ -244,8 +244,51 @@ def check_composition_contract():
         lint.elements[parser]['zone'] = 'canon'
         lint.relations = {r['id']: r for r in [edge(10, crm, imp, end='2026-04-15'), edge(11, imp, parser, end='2026-04-15'), edge(12, crm, parser, '2026-04-16'), edge(13, parser, imp, '2026-04-16'), edge(14, crm, dedup)]}
         check(not lint._composition_graph()[0], 'disjoint reversal complete coverage')
+        import copy
+        baseline_elements = copy.deepcopy(lint.elements)
+        baseline_relations = copy.deepcopy(lint.relations)
+        def negative(label, mutate, code, ids, rels, witness):
+            lint.elements = copy.deepcopy(baseline_elements)
+            lint.relations = copy.deepcopy(baseline_relations)
+            mutate()
+            diagnostics = lint._composition_graph()[0]
+            check(any(d['code'] == code and set(ids) <= set(d['ids'])
+                      and set(rels) <= set(d['relations']) and d['witness'] == witness
+                      and d['path'] and 'expected' in d and 'actual' in d
+                      for d in diagnostics), label + ': diagnostic evidence')
+            result = lint.composition(imp, witness, True)
+            check(not result['complete'] and not result['items'], label + ': fail closed')
+        def change_edge(**fields):
+            lint.relations['REL-SYN-10'].update(fields)
+        for label, target in [('unresolved', 'APPLICATION_COMPONENT-MISSING-1'),
+                              ('wrong type', crm)]:
+            negative(label, lambda target=target: change_edge(to=target), 'REL-002',
+                     [crm, target], ['REL-SYN-10'], '2026-01-01')
+        negative('unadmitted', lambda: lint.elements[crm].update(zone='draft'),
+                 'REL-002', [crm, imp], ['REL-SYN-10'], '2026-01-01')
+        negative('self link', lambda: change_edge(**{'from': imp}), 'SCHEMA_INVALID',
+                 [imp], ['REL-SYN-10'], '2026-01-01')
+        for label, source in [('duplicate', crm), ('concurrent parents', ops)]:
+            negative(label, lambda source=source: lint.relations.update(
+                {'REL-SYN-99': edge(99, source, imp, end='2026-04-15')}),
+                'SCHEMA_INVALID', [imp, crm, source], ['REL-SYN-10', 'REL-SYN-99'], '2026-01-01')
+        negative('finite endpoint', lambda: lint.elements[imp].update(valid_to='2026-04-14'),
+                 'REL-003', [crm, imp], ['REL-SYN-10'], '2026-01-01')
+        negative('historical tail', lambda: lint.elements[imp].update(valid_from=None),
+                 'SCHEMA_INVALID', [imp], ['REL-SYN-10', 'REL-SYN-13'], '0001-01-01')
+        negative('future tail', lambda: lint.relations['REL-SYN-13'].update(valid_to='2027-01-01'),
+                 'SCHEMA_INVALID', [imp], ['REL-SYN-10', 'REL-SYN-13'], '2027-01-02')
+        negative('unbounded containment', lambda: change_edge(valid_from=None),
+                 'REL-003', [crm, imp], ['REL-SYN-10'], '0001-01-01')
+        def cycle():
+            lint.relations = {r['id']: r for r in
+                [edge(20, imp, parser), edge(21, parser, dedup), edge(22, dedup, imp)]}
+        negative('three component cycle', cycle, 'SCHEMA_INVALID',
+                 [imp, parser, dedup], ['REL-SYN-20', 'REL-SYN-21', 'REL-SYN-22'], '2026-01-01')
+        revision = subprocess.run(['git', '-C', REPO_ROOT, 'rev-parse', 'HEAD'],
+                                  capture_output=True, text=True, check=True).stdout.strip()
         print('Unreleased composition candidate-contract-1 assertions completed; '
-              'Methodology head bc6452387d725318264a474041f1fb412f641a2a; '
+              f'Methodology head {revision}; '
               'spec blob dfc8ffc2e1b7dc6b8aa50236dfa03ea8ce70d181')
 
 if __name__ == "__main__":
