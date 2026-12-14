@@ -8,6 +8,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Qualification status
+
+- Application-component/composition candidate verification is blocked: the sealed
+  project-standard check at `be2d5de8067e0b1b939f2315932a1fbb6bc6119a`
+  stopped at the Node executable SHA-256 integrity assertion (`Methodology check
+  tool drift: node`), before source checks ran. This is not a source-validation
+  failure or a passing qualification. The check-environment owner must reconcile
+  the executable with the sealed tool identity and rerun the unchanged gate on
+  the resulting exact source head. Do not weaken the integrity assertion or infer
+  temporal conformance, Studio acceptance, or release readiness from this run.
+
 ### Changed
 
 - Replace four expiring diagnostic-registry exemptions with checked historical
