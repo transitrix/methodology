@@ -19,6 +19,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
   the resulting exact source head. Do not weaken the integrity assertion or infer
   temporal conformance, Studio acceptance, or release readiness from this run.
 
+- The repeated sealed check at `7f3d599e16ae96d2443ed6a9400d7018231c02a1`
+  also exited 1 at the same Node integrity assertion, before source checks.
+  Its output SHA-256 is
+  `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`.
+  This confirms the environment blocker persists; it does not identify a source
+  defect. Repair requires the check-environment owner, outside the permitted
+  source paths. No source assertion has been relaxed and no review approval or
+  successful qualification is claimed.
+
 ### Changed
 
 - Replace four expiring diagnostic-registry exemptions with checked historical
