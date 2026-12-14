@@ -310,6 +310,17 @@ the nine architecture concepts and compatibility-separated recommendations.
 
 ### AM-012 — Introductory and canonical relation shapes need qualification
 
+**Current documentation correction**, based on source
+`7ff3de8d2335ebbf1606ac83104220ade453059b`: Modelling §1.2 now supplies a
+canonical `uses` REL (APPLICATION → TECHNOLOGY_SERVICE), admission/lifecycle
+fields and endpoint prerequisites, distinguishing inline links and view membership.
+Working the model §2 records `tools/lint.py`'s actual endpoint checks, owner
+warning and general schema/semantic gaps, separately from composition checks and
+`scripts/check-notations.mjs` documentation lint. No kinds, severities, parser
+acceptance or release pins change. Adapter and conformance evidence remain unknown.
+The finding below retains the historical comparison baseline, not the corrected
+example's current shape.
+
 - **Reference:** ArchiMate 3.2 N221 p. 2, Access; comparison of representation forms,
   not a claim that YAML syntax is specified by ArchiMate.
   **Evidence:** [Modelling](../../method/03-modelling.md) §1.2 has `source`, `target`,
