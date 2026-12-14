@@ -8,6 +8,13 @@ status: "draft"
 
 ## Composition candidate contract 1
 
+This is an unreleased next-MAJOR candidate, not released validator support.
+At date D, forward retrieval matches `from`; reverse retrieval matches `to` and
+returns the parent with the identical REL ID. Select admitted resolved edges and
+endpoints effective at D after full-window containment checks. Return canonical-ID
+order and all contributing REL IDs; invalid data must not select an arbitrary
+parent. Admission of a REL never admits its endpoints.
+
 `composition` stores whole → part: APPLICATION or APPLICATION_COMPONENT to
 APPLICATION_COMPONENT. Reverse lookup returns the whole and the same REL ID.
 Resolve supported aliases before comparison. REL-002 checks admitted endpoints
@@ -100,6 +107,7 @@ The enum is **closed** in v1. Each value names a specific kind of link between t
 
 | `type` | Direction (from → to) | Endpoint TYPEs | Semantics |
 |---|---|---|---|
+| `composition` | whole → part | `APPLICATION` or `APPLICATION_COMPONENT` → `APPLICATION_COMPONENT` | Contract 1 above: exclusive temporal ownership, never consumption. REL-002 checks endpoints, REL-003 containment; other graph invariants use SCHEMA_INVALID under CONTRACT contract 1. |
 | `parent` | child → parent | `CAPABILITY` → `CAPABILITY` (V/H sub-grammar applies) | Child capability sits under its parent in the capability hierarchy. Re-parenting a capability — a re-org or a capability split — produces a new relation with its own window. |
 | `process_parent` | child → parent | `PROCESS` → `PROCESS` | The child process is a **phase** of the parent — a coarser grain than a flow `STEP`, with its own participants, location, and systems/actors/equipment context. Records **decomposition of behaviour**, never sequence (left-to-right order on a process blueprint remains array order in `stages[]`; implementation order remains `ACTION` / `CHANGE`). First-class rather than an inline `PROCESS.parent` so re-parenting — splitting a value chain, moving a phase — is a temporal event with its own window, the same reason `parent` and `goal_parent` are REL files. **Not** view membership: listing a `PROCESS-…` as a blueprint column does not create this link (see [13-process-blueprint.md](../views/diagrams/13-process-blueprint.md) §5.2). **M:N**: a shared subprocess may have several concurrent parents, each its own REL file. Worked example: [`examples/relations/process-parent/`](../examples/relations/process-parent/). |
 | `goal_parent` | child → parent | `GOAL` → `GOAL` | A goal's place under another goal in the Goals tree. A goal re-parented mid-stream (a tactical goal moved to a different strategic goal) produces a new relation. The relation is M:N at the machinery level — a child goal may carry several concurrent `goal_parent` relations (one REL file per parent), which is how the deferred goal→goal multi-parent DAG is expressed. |

@@ -84,6 +84,14 @@ The useful retrieval questions are concrete: which model and rules produced this
 
 ## Application composition candidate migration
 
+Pin contract 1 to its exact reviewed source commit. Executable temporal fixtures
+and conformance precede Studio adoption of that contract/fixture revision; joint
+acceptance follows both. Retain source revisions, builds, dates, entry points and
+observed results. Prototype evidence does not close temporal validation, exact-ID
+interactive search or nested-navigation acceptance. Coordinator owns the December
+16, 2026 delivery-planning checkpoint. Review and exact-head checks remain required;
+publication, installation and live migration remain separately authorised.
+
 Candidate contract 1 requires a future MAJOR release because composition expands
 the closed REL enum. Keep the released 8.0.0 pin until coordinated preparation.
 Existing valid records require no field rewrite. Older consumers may reject the
