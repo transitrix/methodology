@@ -231,6 +231,22 @@ def check_composition_contract():
             issues = lint._composition_graph()[0]
             check(any(d['code'] == 'SCHEMA_INVALID' and d['witness'] == witness for d in issues), 'transfer diagnostic')
             check(not lint.composition(imp, witness)['items'], 'no arbitrary parent')
+        check(any(d['witness'] == '2026-04-16' and d['path'] == 'composition.parent_coverage'
+                  and set(d['relations']) == {'REL-SYN-1', 'REL-SYN-2'}
+                  and {imp, crm, ops} <= set(d['ids']) for d in issues), 'gap bounding evidence')
+        lint.relations['REL-SYN-2']['valid_from'] = '2026-04-16'
+        del lint.relations['REL-SYN-3']
+        check(any(d['ids'] == [parser] and d['witness'] == '2026-01-01'
+                  and d['expected'] == 'exactly one parent' and d['actual'] == 0
+                  for d in lint._composition_graph()[0]), 'admitted orphan')
+        lint.elements[parser]['zone'] = 'draft'
+        check(not lint._composition_graph()[0], 'draft parentlessness')
+        lint.elements[parser]['zone'] = 'canon'
+        lint.relations = {r['id']: r for r in [edge(10, crm, imp, end='2026-04-15'), edge(11, imp, parser, end='2026-04-15'), edge(12, crm, parser, '2026-04-16'), edge(13, parser, imp, '2026-04-16'), edge(14, crm, dedup)]}
+        check(not lint._composition_graph()[0], 'disjoint reversal complete coverage')
+        print('Unreleased composition candidate-contract-1 assertions completed; '
+              'Methodology head bc6452387d725318264a474041f1fb412f641a2a; '
+              'spec blob dfc8ffc2e1b7dc6b8aa50236dfa03ea8ce70d181')
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -562,7 +562,7 @@ class TransitrixLinter:
             return a, b
         def report(code, ids, rels, at, expected, actual):
             issues.append(dict(code=code, ids=ids, relations=rels, witness=at,
-                               path='composition', expected=expected, actual=actual))
+                               path='composition.parent_coverage' if expected == 'exactly one parent' else 'composition.from/to', expected=expected, actual=actual))
         for key, r in self.elements.items():
             if admitted(r) and key.split('-')[0] in ('APPLICATION', 'APPLICATION_COMPONENT'):
                 try:
@@ -595,7 +595,8 @@ class TransitrixLinter:
             for key, (start, end) in windows.items():
                 parents = [e for e in active if e[2] == key]
                 if key.startswith('APPLICATION_COMPONENT-') and start <= at <= end and len(parents) != 1:
-                    report('SCHEMA_INVALID', [key] + [e[1] for e in parents], [e[0] for e in parents],
+                    evidence = parents or [e for e in edges if e[2] == key]
+                    report('SCHEMA_INVALID', [key] + [e[1] for e in evidence], sorted(e[0] for e in evidence),
                            at, 'exactly one parent', len(parents))
             def visit(node, path, rels):
                 if node in path:
