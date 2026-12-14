@@ -172,6 +172,7 @@ def check_lint_rel_deprecated_source():
 
 
 def main():
+    check_composition_contract()
     check_lint_clean()
     check_lint_error()
     check_lint_warning()
@@ -191,6 +192,45 @@ def main():
     print("PASS: all encoding regression checks passed.")
     return 0
 
+
+def check_composition_contract():
+    """Candidate 1 oracle; spec baseline 7b5f65a96fbf42a0ee01966dad6d02c17e807a21."""
+    import importlib.util
+    import yaml
+    spec = importlib.util.spec_from_file_location('composition_lint', LINT)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    crm, ops = 'APPLICATION-CRM-1', 'APPLICATION-OPERATIONS-1'
+    imp, parser, dedup = ['APPLICATION_COMPONENT-' + n + '-1' for n in ('IMPORT', 'CSV-PARSER', 'DEDUPLICATION')]
+    def record(i):
+        return dict(id=i, zone='canon', admitted_at='2026-01-01', admitted_by='synthetic',
+                    gate_checks=dict.fromkeys(('uniqueness', 'consistency', 'completeness'), 'pass'),
+                    valid_from='2026-01-01', valid_to=None)
+    elements = [record(i) for i in (crm, ops, imp, parser, dedup)]
+    def edge(n, a, b, start='2026-01-01', end=None):
+        r = record('REL-SYN-' + str(n))
+        r.update(type='composition', valid_from=start, valid_to=end, **{'from': a, 'to': b})
+        return r
+    relations = [edge(1, crm, imp, end='2026-04-15'), edge(2, ops, imp, '2026-04-16'), edge(3, imp, parser), edge(4, crm, dedup)]
+    with tempfile.TemporaryDirectory() as root:
+        for folder, records in [('elements', elements), ('relations', relations)]:
+            for r in records:
+                _write(os.path.join(root, 'canon', folder, r['id'] + '.yaml'), yaml.safe_dump(r))
+        lint = module.TransitrixLinter(root)
+        lint._load_elements()
+        lint._load_relations()
+        check(not lint._composition_graph()[0], 'baseline composition')
+        for day, owner, rid in [('2026-04-15', crm, 'REL-SYN-1'), ('2026-04-16', ops, 'REL-SYN-2'), ('2026-04-17', ops, 'REL-SYN-2')]:
+            check(lint.composition(imp, day, True)['items'] == [dict(id=owner, relations=[rid])], 'reverse ' + day)
+            expected = [dict(id=imp, relations=[rid])] + ([dict(id=dedup, relations=['REL-SYN-4'])] if owner == crm else [])
+            check(lint.composition(owner, day)['items'] == sorted(expected, key=lambda x: x['id']), 'forward ' + day)
+            check(lint.composition(imp, day)['items'] == [dict(id=parser, relations=['REL-SYN-3'])], 'parser stable')
+        for start, witness in [('2026-04-15', '2026-04-15'), ('2026-04-17', '2026-04-16')]:
+            lint.relations['REL-SYN-2']['valid_from'] = start
+            issues = lint._composition_graph()[0]
+            check(any(d['code'] == 'SCHEMA_INVALID' and d['witness'] == witness for d in issues), 'transfer diagnostic')
+            check(not lint.composition(imp, witness)['items'], 'no arbitrary parent')
 
 if __name__ == "__main__":
     sys.exit(main())
