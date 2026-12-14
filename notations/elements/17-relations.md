@@ -1,10 +1,33 @@
 ---
 title: "Relations — first-class time-aware links"
-version: "0.7"
+version: "0.8"
 author: "Valerii Korobeinikov"
 last_updated: "2026-10-12"
 status: "draft"
 ---
+
+## Composition candidate contract 1
+
+`composition` stores whole → part: APPLICATION or APPLICATION_COMPONENT to
+APPLICATION_COMPONENT. Reverse lookup returns the whole and the same REL ID.
+Resolve supported aliases before comparison. REL-002 checks admitted endpoints
+and these TYPEs; REL-003 requires the entire inclusive window inside both endpoint
+lifetimes. Null end is infinity; equal dates mean one day. Never clip windows.
+Every admitted component requires exactly one admitted parent on every day of its
+lifetime, including history, future and unbounded tails. Drafts may be parentless.
+Reject self-links, overlapping same-pair duplicates, different concurrent parents,
+gaps, and cycles with a common effective date. Disjoint historical reversal with
+complete coverage is valid. Use interval intersections and cycle-safe traversal.
+Invariant failures use SCHEMA_INVALID with expected/actual invariant, field path,
+affected IDs, all contributing REL IDs and witness date/interval. Incomplete
+catalogues yield explicit incomplete results, not clean empty hierarchies.
+Oracle: CRM owns Import through 2026-04-15; Operations from April 16. Forward and
+reverse queries return CRM/first REL April 15 and Operations/second REL April 16–17,
+preserving Import's ID. April 15 second start rejects overlap; April 17 rejects
+the April 16 gap. CRM → Import → CSV Parser and CRM → Deduplication nest; Parser
+stays under Import after transfer. Test orphan, invalid endpoints/lifetimes,
+self-links, duplicates and simultaneous three-node cycles independently.
+Shared consumption is dependency, not ownership; no dependency enum is widened.
 
 # Relations — Reference
 
