@@ -598,15 +598,32 @@ class TransitrixLinter:
                     evidence = parents or [e for e in edges if e[2] == key]
                     report('SCHEMA_INVALID', [key] + [e[1] for e in evidence], sorted(e[0] for e in evidence),
                            at, 'exactly one parent', len(parents))
-            def visit(node, path, rels):
-                if node in path:
-                    report('SCHEMA_INVALID', path, rels, at, 'acyclic ownership', 'cycle')
-                    return
-                for e in active:
-                    if e[1] == node:
-                        visit(e[2], path + [node], rels + [e[0]])
+            adjacency = {}
+            for e in active:
+                adjacency.setdefault(e[1], []).append(e)
+            finished = set()
             for key in windows:
-                visit(key, [], [])
+                if key in finished:
+                    continue
+                path, rels, positions = [key], [], {key: 0}
+                stack = [iter(adjacency.get(key, []))]
+                while stack:
+                    e = next(stack[-1], None)
+                    if e is None:
+                        node = path.pop()
+                        positions.pop(node)
+                        finished.add(node)
+                        stack.pop()
+                        if rels:
+                            rels.pop()
+                    elif e[2] in positions:
+                        i = positions[e[2]]
+                        report('SCHEMA_INVALID', path[i:], rels[i:] + [e[0]], at, 'acyclic ownership', 'cycle')
+                    elif e[2] not in finished:
+                        positions[e[2]] = len(path)
+                        path.append(e[2])
+                        rels.append(e[0])
+                        stack.append(iter(adjacency.get(e[2], [])))
         return issues, edges
 
     def _report_errors(self):

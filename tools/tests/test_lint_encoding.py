@@ -285,6 +285,24 @@ def check_composition_contract():
                 [edge(20, imp, parser), edge(21, parser, dedup), edge(22, dedup, imp)]}
         negative('three component cycle', cycle, 'SCHEMA_INVALID',
                  [imp, parser, dedup], ['REL-SYN-20', 'REL-SYN-21', 'REL-SYN-22'], '2026-01-01')
+        chain = ['APPLICATION_COMPONENT-DEEP-' + str(i)
+                 for i in range(sys.getrecursionlimit() + 50)]
+        lint.elements = {i: record(i) for i in [crm] + chain}
+        lint.relations = {r['id']: r for r in
+                          [edge(i, a, b) for i, (a, b) in
+                           enumerate(zip([crm] + chain, chain))]}
+        check(not lint._composition_graph()[0], 'deep valid chain')
+        check(lint.composition(chain[-1], '2026-01-01', True)['complete'],
+              'deep valid chain retrieval')
+        lint.relations['REL-SYN-0']['from'] = chain[-1]
+        diagnostics = lint._composition_graph()[0]
+        check(any(d['expected'] == 'acyclic ownership'
+                  and set(d['ids']) == set(chain)
+                  and set(d['relations']) == set(lint.relations)
+                  and d['witness'] == '2026-01-01' for d in diagnostics),
+              'deep cycle evidence')
+        result = lint.composition(chain[-1], '2026-01-01', True)
+        check(not result['complete'] and not result['items'], 'deep cycle fail closed')
         revision = subprocess.run(['git', '-C', REPO_ROOT, 'rev-parse', 'HEAD'],
                                   capture_output=True, text=True, check=True).stdout.strip()
         print('Unreleased composition candidate-contract-1 assertions completed; '
