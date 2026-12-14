@@ -28,6 +28,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
   source paths. No source assertion has been relaxed and no review approval or
   successful qualification is claimed.
 
+- At `732dfaa8ddee2d75d738150649667b3599edb065`, the sealed gate again
+  stopped before source validation with `Methodology check tool drift: node`
+  (exit 1; output SHA-256
+  `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`).
+  The traceback identifies the executable-integrity preflight, not a source
+  assertion. No in-scope source repair can reconcile that executable identity;
+  qualification and independent review remain outstanding.
+
 ### Changed
 
 - Replace four expiring diagnostic-registry exemptions with checked historical
