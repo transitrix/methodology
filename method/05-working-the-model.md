@@ -27,17 +27,23 @@ Task procedure for versioning a model-backed document (the recipe, an issued ren
 
 ## 2. Validation matrix
 
-The linter applies five categories of rules. Each category has progressively-deeper checks; this is the v1 baseline.
+Coverage below is for `tools/lint.py` at
+`7ff3de8d2335ebbf1606ac83104220ade453059b`, not every installed validator.
 
 | Category | Check |
 | --- | --- |
-| **Syntax** | The file is valid YAML; required fields are present; types match the schema. |
-| **Atomicity** | Element files contain no relations section; relation files contain no element fields beyond endpoints. |
-| **Referential integrity** | Every `source` and `target` in a relation refers to an existing element id. |
-| **Semantics** | Relations conform to ArchiMate 3.2 layer rules (e.g., a BusinessRole cannot be served by an ApplicationComponent without an intermediate ApplicationService). |
-| **Policy** | Active status requires an `owner` field; recent updates require an `updated_at` date; deprecated elements must reference a successor. |
+| **Syntax** | Parses canon element/REL YAML; not a full required-field/schema check. Additive capability/application/view checks have bounded coverage. |
+| **Atomicity** | Rejects loaded elements' `relations` sections, not permitted inline references; no general REL extra-field prohibition. |
+| **Referential integrity** | Requires string `from` / `to` IDs present in loaded elements; rejects `source` / `target`. Checks selected inline fields: `parent`, `goals`, `delivers_changes`, `predecessors`, `owner_role`. Existence does not establish admission or endpoint TYPE. |
+| **Semantics** | No general REL enum, admission, endpoint TYPE, lifecycle-containment or ArchiMate-layer enforcement. Unreleased composition-specific admission, type, window, coverage and cycle checks do not establish coverage for other kinds. |
+| **Policy** | Missing `metadata.owner` for Active/Production metadata status is a warning. General `updated_at` and deprecated-successor checks are absent. |
 
-Validators run locally on save and as a CI gate on every pull request. A pull request that breaks the validation matrix cannot be merged — this is the mechanical half of the change gate; [`08-governance.md`](08-governance.md) states the doctrine it enforces.
+`scripts/check-notations.mjs` checks documentation links, IDs, pins and vocabulary
+consistency, not adopter model semantics. Full REL schema and general enforcement
+remain gaps/separately scoped follow-ups; the REL contract remains authoritative.
+Other validators' unavailable coverage is unverified. No severities change here.
+On-save checks, CI merge blocking and publishing integrations require adopter
+configuration; the lifecycle above is a workflow recipe, not proof of installation.
 
 ---
 
