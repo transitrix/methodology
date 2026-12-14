@@ -10,7 +10,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ### Qualification status
 
-- Application-component/composition candidate verification is blocked: the sealed
+- The supplied project-standard result for
+  `cf99b78fa373030e8369826aae293f97f7b45ab8` is successful. The failures
+  below describe earlier exact-head runs, not the current check status.
+  This success does not establish component registration, temporal conformance,
+  Studio acceptance, independent review approval, or release readiness. Any
+  subsequent source change requires checks and review on its own exact head.
+
+- Earlier application-component/composition verification was blocked: the sealed
   project-standard check at `be2d5de8067e0b1b939f2315932a1fbb6bc6119a`
   stopped at the Node executable SHA-256 integrity assertion (`Methodology check
   tool drift: node`), before source checks ran. This is not a source-validation
@@ -34,7 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
   `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`).
   The traceback identifies the executable-integrity preflight, not a source
   assertion. No in-scope source repair can reconcile that executable identity;
-  qualification and independent review remain outstanding.
+  that run established neither qualification nor independent review approval.
 
 ### Changed
 
