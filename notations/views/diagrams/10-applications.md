@@ -9,6 +9,13 @@ file_extension: "*.applications.transitrix.yaml"
 
 # Applications Catalogue Notation — Reference
 
+**Component candidate boundary.** APPLICATION_COMPONENT records are not
+applications and MUST NOT enter application inventory totals or application
+selections, even when their names match an application. Composition does not
+promote a part to APPLICATION. A separately labelled composition projection may
+show parts, using their own IDs and dated REL evidence rather than copying them
+into `applications[]`.
+
 **Scope:** Structured inventory of an organisation's applications and integrations. A text-and-table catalogue — no diagram. Used to register what software systems exist, who owns them, and what they support.
 **Renderer:** Transitrix Studio (planned)
 

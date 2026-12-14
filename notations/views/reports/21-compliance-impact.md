@@ -10,6 +10,12 @@ dsm_status: "not implemented — Studio compliance-views renderer planned (consu
 
 # Compliance Impact — Report-Configuration View — Reference
 
+**Component candidate boundary.** APPLICATION_COMPONENT is excluded from any
+application compliance subject population. Composition conveys ownership, not
+obligation applicability or satisfaction; neither parent claims nor application
+classification propagate to parts. Existing PRODUCT/PROCESS/CAPABILITY subject
+constraints remain unchanged.
+
 **Version:** 0.1
 **Date:** 2026-06-06
 **Status:** Draft — first cut of the canonical report-config for the compliance / regulatory-impact overlay; supersedes the bespoke per-build renderer the regulatory-intelligence demo shipped (`tools/render_impact.py`).
