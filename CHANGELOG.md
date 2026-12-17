@@ -6,6 +6,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ---
 
+## [9.0.0 candidate — not published]
+
+### Added
+
+- Independently addressable application components and time-aware whole-to-part composition, complete ownership coverage, stable identity across parent transfers and temporal conformance fixtures (#688, #689).
+- Per-indicator risk-scale examples, shared diagram palette/settings and a caller-supplied HTML-to-PDF adapter with explicit binding contracts.
+
+### Changed
+
+- The closed relation vocabulary includes `composition`, requiring a MAJOR version. The 8-to-9 recipe changes only the manifest pin; semantic changes and tooling alignment require review.
+- Knowledge Store separates retained Field evidence, curated knowledge and source descriptors under `sources/`, retaining uploaded originals alongside descriptors.
+- ReqIF workflow/revision metadata remain inert; metadata that cannot round-trip through YAML is rejected. Package-local admission and organisation lifecycle overlap guidance are clarified.
+
+### Compatibility and qualification
+
+- The recipe never infers ownership, converts applications into components or repairs model data. Preserve existing model fields and review the migration guide and prior diagnostics.
+- This candidate does not certify component authoring, diagrams, exact-ID search/navigation or inventory/compliance populations in released Studio. Studio support requires separate qualification; the Methodology pin does not update Studio or its vendored vocabulary.
+- Reference-adopter upgrades require a separate reviewed proposal and acceptance. No automatic Acme migration is included. No ArchiMate XML export capability is certified.
+- Release readiness requires independent exact-head review and all applicable checks. This is a candidate, not a published release.
+
 ## [Unreleased]
 
 ### Qualification status

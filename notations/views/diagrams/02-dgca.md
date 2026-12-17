@@ -154,7 +154,7 @@ A DGCA document opens with a shared header block (`notation:`, `spec_version:`, 
 ```yaml
 notation: dgca
 spec_version: "0.1"
-methodology_version: "8.0.0"
+methodology_version: "9.0.0"
 id: DGCA-LAUNCH-1
 name: "Product launch strategy chain"
 period: "2026"
