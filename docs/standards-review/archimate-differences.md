@@ -4,16 +4,16 @@
 
 - **Basis:** ArchiMate 3.2 N221 Application Component and Composition; full
   relationship-matrix admissibility remains unevaluated.
-- **Status/source:** accepted December 13, 2026 application-composition design;
-  unreleased contract 1 in ELEMENT_PRIMITIVES.md and elements/17-relations.md,
-  identified by the exact reviewed delivery commit. Historical baseline below
-  is unchanged; implementation and joint acceptance remain outstanding.
+- **Contract:** [element primitives](../../notations/ELEMENT_PRIMITIVES.md) and
+  [relations](../../notations/elements/17-relations.md). See the
+  [Methodology release record](https://github.com/transitrix/methodology/releases)
+  for version availability and the scope of tooling qualification.
 - **Benefit/tradeoff:** stable identity through transfer enables dated ownership
   reconstruction but requires complete lifetime coverage.
 - **Mapping/loss:** T → A is conditional on both endpoints representing eligible
   Application Components, not their prefixes. A dated slice loses history and
   admission; A → T needs explicit identities/windows. Shared consumption is
-  dependency, not composition. MAJOR candidate; no export or lossless claim.
+  dependency, not composition. No export or lossless round-trip claim.
 
 This **non-normative review** records observed Transitrix choices and proposed
 follow-ups for model authors and semantic-tool implementers. ArchiMate is the
