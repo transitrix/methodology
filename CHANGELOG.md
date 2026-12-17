@@ -6,70 +6,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ---
 
-## [9.0.0 candidate — not published]
+## [Unreleased]
+
+## [9.0.0] — 2026-12-17
+
+Bump category: **MAJOR**. See the [published release notes](https://github.com/transitrix/methodology/releases/tag/v9.0.0) and the [8.0 → 9.0 migration recipe](migrations/8.0-to-9.0/).
 
 ### Added
 
-- Independently addressable application components and time-aware whole-to-part composition, complete ownership coverage, stable identity across parent transfers and temporal conformance fixtures (#688, #689).
+- Independently addressable application components (`APPLICATION_COMPONENT`) and time-aware whole-to-part Composition (`composition`), with complete ownership coverage, stable identity across parent transfers, and temporal conformance fixtures (#688, #689).
 - Per-indicator risk-scale examples, shared diagram palette/settings and a caller-supplied HTML-to-PDF adapter with explicit binding contracts.
 
 ### Changed
 
 - The closed relation vocabulary includes `composition`, requiring a MAJOR version. The 8-to-9 recipe changes only the manifest pin; semantic changes and tooling alignment require review.
-- Knowledge Store separates retained Field evidence, curated knowledge and source descriptors under `sources/`, retaining uploaded originals alongside descriptors.
+- Knowledge Store separates retained Field evidence, curated knowledge and source descriptors under `sources/`, retaining uploaded originals alongside descriptors. Existing stores can [move cards while preserving old citations](patterns/knowledge-store.md#move-existing-source-cards).
 - ReqIF workflow/revision metadata remain inert; metadata that cannot round-trip through YAML is rejected. Package-local admission and organisation lifecycle overlap guidance are clarified.
+- Replaced four expiring diagnostic-registry exemptions with checked historical contextual cases and explicit inactive reservations. Diagnostic codes, severities and runtime behaviour are unchanged; no proposed rule is enabled.
 
 ### Compatibility and qualification
 
 - The recipe never infers ownership, converts applications into components or repairs model data. Preserve existing model fields and review the migration guide and prior diagnostics.
-- This candidate does not certify component authoring, diagrams, exact-ID search/navigation or inventory/compliance populations in released Studio. Studio support requires separate qualification; the Methodology pin does not update Studio or its vendored vocabulary.
+- This Methodology release does not certify component authoring, diagrams, exact-ID search/navigation or inventory/compliance populations in released Studio. Studio support requires separate qualification; the Methodology pin does not update Studio or its vendored vocabulary.
 - Reference-adopter upgrades require a separate reviewed proposal and acceptance. No automatic Acme migration is included. No ArchiMate XML export capability is certified.
-- Release readiness requires independent exact-head review and all applicable checks. This is a candidate, not a published release.
-
-## [Unreleased]
-
-### Qualification status
-
-- The supplied project-standard result for
-  `cf99b78fa373030e8369826aae293f97f7b45ab8` is successful. The failures
-  below describe earlier exact-head runs, not the current check status.
-  This success does not establish component registration, temporal conformance,
-  Studio acceptance, independent review approval, or release readiness. Any
-  subsequent source change requires checks and review on its own exact head.
-
-- Earlier application-component/composition verification was blocked: the sealed
-  project-standard check at `be2d5de8067e0b1b939f2315932a1fbb6bc6119a`
-  stopped at the Node executable SHA-256 integrity assertion (`Methodology check
-  tool drift: node`), before source checks ran. This is not a source-validation
-  failure or a passing qualification. The check-environment owner must reconcile
-  the executable with the sealed tool identity and rerun the unchanged gate on
-  the resulting exact source head. Do not weaken the integrity assertion or infer
-  temporal conformance, Studio acceptance, or release readiness from this run.
-
-- The repeated sealed check at `7f3d599e16ae96d2443ed6a9400d7018231c02a1`
-  also exited 1 at the same Node integrity assertion, before source checks.
-  Its output SHA-256 is
-  `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`.
-  This confirms the environment blocker persists; it does not identify a source
-  defect. Repair requires the check-environment owner, outside the permitted
-  source paths. No source assertion has been relaxed and no review approval or
-  successful qualification is claimed.
-
-- At `732dfaa8ddee2d75d738150649667b3599edb065`, the sealed gate again
-  stopped before source validation with `Methodology check tool drift: node`
-  (exit 1; output SHA-256
-  `ccb884c972926c3c84caa3e067129efdaa07a4f04f7aafd9361f0af152ee246a`).
-  The traceback identifies the executable-integrity preflight, not a source
-  assertion. No in-scope source repair can reconcile that executable identity;
-  that run established neither qualification nor independent review approval.
-
-### Changed
-
-- Replace four expiring diagnostic-registry exemptions with checked historical
-  contextual cases and explicit inactive reservations. Existing diagnostic codes,
-  severities and runtime behavior remain unchanged; no proposed rule is enabled.
-
-- New Field evidence goes through Ingest from a file or notes in chat. Knowledge Store saves new uploads beside their cards in `sources/` and links to web or corporate originals. Existing stores can [move cards while preserving old citations](patterns/knowledge-store.md#move-existing-source-cards). The [onboarding setup](transitrix/skills/onboard/SKILL.md#step-2--scaffold-the-repo) and [adoption health review](guides/adoption-health-profile.md#check-source-traceability) cover the new layout.
+- Earlier candidate check logs remain in the [tagged changelog](https://github.com/transitrix/methodology/blob/v9.0.0/CHANGELOG.md#qualification-status). The published release notes record the final release checks and their scope.
 
 ## [8.0.0] — 2026-11-08
 
