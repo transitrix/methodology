@@ -1,6 +1,6 @@
-# Methodology 8.0 → 9.0 migration — review candidate
+# Methodology 8.0.0 → 9.0.0 migration
 
-This recipe prepares a separately reviewed next-MAJOR release. It does not publish a release, run intake, upgrade an adopter or promise Studio support. Previous released version: v8.0.0. The complete release includes all accepted changes since v8.0.0; review the companion release inventory before adoption.
+This recipe updates the repository’s manifest pin from Methodology v8.0.0 to [v9.0.0](https://github.com/transitrix/methodology/releases/tag/v9.0.0). The codemod targets exactly `9.0.0`, not later 9.0.x versions; use the adopter upgrade procedure for any subsequent patch. Before adoption, review the release notes and all compatibility limits below. A pin update is not a complete adopter upgrade and does not qualify Studio.
 
 ## Compatibility and manual review
 
