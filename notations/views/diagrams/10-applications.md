@@ -9,7 +9,7 @@ file_extension: "*.applications.transitrix.yaml"
 
 # Applications Catalogue Notation — Reference
 
-**Component candidate boundary.** APPLICATION_COMPONENT records are not
+**Component inventory boundary.** APPLICATION_COMPONENT records are not
 applications and MUST NOT enter application inventory totals or application
 selections, even when their names match an application. Composition does not
 promote a part to APPLICATION. A separately labelled composition projection may

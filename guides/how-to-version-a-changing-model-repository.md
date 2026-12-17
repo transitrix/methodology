@@ -82,20 +82,20 @@ For generated documents, follow [recipe and render versioning](how-a-document-is
 
 The useful retrieval questions are concrete: which model and rules produced this document; which tool versions were used for this build; and which issued outputs need assessment after a relevant input is found defective? Traceable provenance supports that assessment. It does not by itself prove compatibility, correctness or compliance.
 
-## Application composition candidate migration
+<a id="application-composition-candidate-migration"></a>
 
-Pin contract 1 to its exact reviewed source commit. Executable temporal fixtures
-and conformance precede Studio adoption of that contract/fixture revision; joint
-acceptance follows both. Retain source revisions, builds, dates, entry points and
-observed results. Prototype evidence does not close temporal validation, exact-ID
-interactive search or nested-navigation acceptance. Coordinator owns the December
-16, 2026 delivery-planning checkpoint. Review and exact-head checks remain required;
-publication, installation and live migration remain separately authorised.
+## Migrating to application composition
 
-Candidate contract 1 requires a future MAJOR release because composition expands
-the closed REL enum. Keep the released 8.0.0 pin until coordinated preparation.
-Existing valid records require no field rewrite. Older consumers may reject the
-component TYPE or report REL-001 for composition; recognition is not enforcement.
+Check the [Methodology release record](https://github.com/transitrix/methodology/releases)
+and follow the [8.0 → 9.0 migration recipe](../migrations/8.0-to-9.0/).
+The closed REL vocabulary changes, but existing valid records need no field
+rewrite. The recipe updates the manifest pin only. Older consumers may reject
+the component TYPE or report REL-001 for composition. Confirm compatible tooling
+and run the temporal conformance checks on the exact versions you intend to use.
+Studio qualification and adopter migration are separate from the specification
+release. Keep the tested versions, entry points and observed results with the
+adopter's migration record.
+
 Retain a baseline, review standalone parts and explicit ownership windows, then
 validate full lifetime coverage before admission. Never automatically retype
 applications or infer composition from drawings or shared consumption.

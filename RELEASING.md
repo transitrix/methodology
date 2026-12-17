@@ -2,7 +2,7 @@
 
 This document defines the per-release process for the Transitrix methodology. The compatibility policy itself — what `MAJOR` / `MINOR` / `PATCH` mean for adopters — is in [`notations/CONTRACT.md`](notations/CONTRACT.md) §10. This file describes the **process** the methodology maintainer follows to cut and ship a release.
 
-The methodology is at **1.0** (stable, first tagged 2026-07-05). Post-1.0 SemVer applies (see CONTRACT §10.3) — `MINOR` releases carry only additive changes; breaking changes require a `MAJOR` bump. The full versioning-and-compatibility policy lives in CONTRACT §10; this file is the operational checklist.
+The methodology reached **1.0** on 2026-07-05. See the [release record](https://github.com/transitrix/methodology/releases) for the published versions. Post-1.0 SemVer applies (see CONTRACT §10.3) — `MINOR` releases carry only additive changes; breaking changes require a `MAJOR` bump. The full versioning-and-compatibility policy lives in CONTRACT §10; this file is the operational checklist.
 
 ---
 
@@ -27,7 +27,7 @@ For every release, in order:
 3. **Bump `PRESETS_VERSION` in `packages/ingest-cli/src/coverage-presets.mjs`** to the same new version, in the same PR, and re-state each preset's element + relation lists against [`notations/COVERAGE_PROFILES.md`](notations/COVERAGE_PROFILES.md) §3 / §3.1 if this release changed either. Required on **every** release including `PATCH`: `repo-check` compares this string to the adopter's declared `methodology_version` for exact equality, so any divergence reports a false "stale CLI" mismatch and pins its headline `tooling.ok` signal to false for correctly pinned adopters. `check-notations.mjs`'s `PRESETS1` check enforces both halves — the version and the tables — so step 2's run covers this; the step is listed because the fix belongs in the release PR, not because it needs remembering.
 4. **Update `methodology_version` in the [`transitrix/acme-corp`](https://github.com/transitrix/acme-corp) reference repo's `transitrix.yaml`** to the new version, via a companion PR in that repo. acme-corp is the fixture adopter and tracks the latest released version.
 5. **Update each notation spec's `version:` frontmatter** if any spec changed in this release. (`spec_version` on individual files is informational — see CONTRACT §10.1 — so this step is bookkeeping for discoverability, not enforcement.)
-6. **Write release notes** describing what changed by category (`Added`, `Changed`, `Fixed`, `Removed`). Reference PR numbers.
+6. **Write release notes** describing what changed by category (`Added`, `Changed`, `Fixed`, `Removed`). Update the changelog and reference PR numbers. Before tagging, search the publishable docs for each shipped feature name with temporary status wording. Resolve contradictions with the planned release and preserve product-specific compatibility limits. Follow [release status in documentation](CONTRIBUTING.md#release-status-in-documentation).
 7. **For a `MAJOR` release** — ship a migration recipe under `migrations/<prev>-to-<this>/` (recipe format: see [`migrations/`](migrations/) and [`notations/CONTRACT.md`](notations/CONTRACT.md) §10.4). The recipe is a precondition for the tag.
 8. **Tag** the release commit with `vX.Y.Z`.
 9. **Publish** the release notes as a GitHub Release on the tag.

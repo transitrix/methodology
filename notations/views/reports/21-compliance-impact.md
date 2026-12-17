@@ -10,7 +10,7 @@ dsm_status: "not implemented — Studio compliance-views renderer planned (consu
 
 # Compliance Impact — Report-Configuration View — Reference
 
-**Component candidate boundary.** APPLICATION_COMPONENT is excluded from any
+**Component population boundary.** APPLICATION_COMPONENT is excluded from any
 application compliance subject population. Composition conveys ownership, not
 obligation applicability or satisfaction; neither parent claims nor application
 classification propagate to parts. Existing PRODUCT/PROCESS/CAPABILITY subject

@@ -98,6 +98,19 @@ Maintainer decisions on methodology-level changes (new notations, schema changes
 - **Tags and metadata in repository files: English.**
 - **Outbound links to a site we own** (currently `transitrix.com`) carry a `?utm_source=<surface-slug>` query parameter identifying which surface in this repository the link lives on — e.g. `methodology-readme` for a link in `README.md`, `methodology-plugin-manifest` for the plugin manifests' `homepage` field. This uses attribution the destination site already collects; it adds no new tracking dependency. A link to a page we don't operate (GitHub, npm, third-party docs) does not need one. When you add a new outbound link to a site we own, give it a slug following this pattern.
 
+### Release status in documentation
+
+Describe stable contracts and behaviour in specifications and guides. Link to
+[`CHANGELOG.md`](CHANGELOG.md) or the [GitHub release](https://github.com/transitrix/methodology/releases)
+for release availability, and to the owning product's release or compatibility
+record for tooling support. Do not copy temporary labels such as planned,
+candidate, not implemented or awaiting qualification into multiple documents.
+Keep them in the owning issue, PR or release record. When a minimum supported
+version is necessary for a procedure, state that fixed bound and link to its
+source rather than calling a version current. Keep enduring scope limits in the
+specification; a Methodology release does not qualify Studio or migrate adopter
+repositories.
+
 ## Authorship and IP
 
 - Transitrix — including the DGCA notation that forms part of it — is authored by **Valerii Korobeinikov**. The methodology is published under the **MIT license**.
