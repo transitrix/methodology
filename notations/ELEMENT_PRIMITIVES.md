@@ -461,7 +461,9 @@ Inline shape (catalogue entry): [views/09-products.md](./views/diagrams/09-produ
 
 Inline shape (catalogue entry): [views/10-applications.md](./views/diagrams/10-applications.md) §5. The catalogue's operational `status` and the time-varying fields above follow [CONTRACT.md](CONTRACT.md) §9.
 
-### 7.7a Application composition contract 1 — unreleased next-MAJOR candidate
+<a id="77a-application-composition-contract-1--unreleased-next-major-candidate"></a>
+
+### 7.7a Application composition contract 1
 
 APPLICATION_COMPONENT is a software part, not an APPLICATION alias. Use the §3
 envelope, `notation: application-component`, §1 ID grammar and one `<ID>.yaml`

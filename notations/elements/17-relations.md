@@ -6,9 +6,11 @@ last_updated: "2026-10-12"
 status: "draft"
 ---
 
-## Composition candidate contract 1
+<a id="composition-candidate-contract-1"></a>
 
-This is an unreleased next-MAJOR candidate, not released validator support.
+## Composition contract 1
+
+See the [release record](https://github.com/transitrix/methodology/releases) for version availability and tooling qualification.
 At date D, forward retrieval matches `from`; reverse retrieval matches `to` and
 returns the parent with the identical REL ID. Select admitted resolved edges and
 endpoints effective at D after full-window containment checks. Return canonical-ID
