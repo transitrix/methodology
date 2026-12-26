@@ -51,16 +51,35 @@ The element file describes the object itself. It does **not** describe its relat
 A relation id uses the same grammar as an element id, under the `REL` TYPE — stated once, here: `REL-[<middle segment(s)>-]<INTEGER>`.
 
 ```yaml
-id: "REL-ORDERS-1"
-source: "APPLICATION-ORDERS-1"          # ID of the source element
-target: "TECHNOLOGY_SERVICE-POSTGRES-1" # ID of the target element
-type: "Access"                          # ArchiMate relation type
-properties:
-  access_type: "ReadWrite"              # Optional: Read | Write | ReadWrite
-  description: "Reads and writes order records"
+notation: relation
+id: REL-ORDERS-1
+type: uses
+from: APPLICATION-ORDERS-1
+to: TECHNOLOGY_SERVICE-POSTGRES-1
+zone: canon
+admitted_at: "2026-05-28"
+admitted_by: "v.korobeinikov"
+gate_checks:
+  uniqueness: pass
+  consistency: pass
+  completeness: pass
+valid_from: "2026-05-28"
+valid_to: null
 ```
 
-A relation is a typed edge between two elements. The methodology refuses to mix elements and relations in the same file — that constraint is enforced by the linter (§2).
+Store as `canon/relations/REL-ORDERS-1.yaml`. This canonical `uses` example
+records application consumption, not ArchiMate Access. Both endpoints must be
+independently admitted, correctly typed canon primitives whose lifetimes contain
+the entire REL window; null end requires unbounded endpoint ends. Record gate
+passes only after checking them. Admission date is not the validity start.
+
+Notation-specific inline references hold within their host's lifetime; RELs have
+independent windows. Report scope and view membership select what is shown, not
+canonical links. These representations are not interchangeable. Atomicity rejects
+embedded `relations` sections, not permitted inline reference fields. No parser
+conversion or inline `technology_services[]` support is implied. §1.1 remains a
+simplified conceptual element illustration, not a canonical template; the uses
+example here supersedes the introductory qualification's reference to Access below.
 
 ## 2. Naming conventions
 
@@ -89,7 +108,7 @@ metadata:
   tags: ["tag1", "tag2"]
 ```
 
-`owner` is mandatory for any element with status `Active`. Without an owner, the linter blocks the change.
+`tools/lint.py` warns, rather than blocks, when `metadata.status` is `Active` or `Production` without `metadata.owner`. This illustrative metadata subset does not replace canonical admission/lifecycle fields.
 
 ---
 

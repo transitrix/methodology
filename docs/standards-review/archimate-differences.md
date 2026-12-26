@@ -1,5 +1,20 @@
 # ArchiMate differences register
 
+## AM-015 — Exclusive temporal application composition
+
+- **Basis:** ArchiMate 3.2 N221 Application Component and Composition; full
+  relationship-matrix admissibility remains unevaluated.
+- **Contract:** [element primitives](../../notations/ELEMENT_PRIMITIVES.md) and
+  [relations](../../notations/elements/17-relations.md). See the
+  [Methodology release record](https://github.com/transitrix/methodology/releases)
+  for version availability and the scope of tooling qualification.
+- **Benefit/tradeoff:** stable identity through transfer enables dated ownership
+  reconstruction but requires complete lifetime coverage.
+- **Mapping/loss:** T → A is conditional on both endpoints representing eligible
+  Application Components, not their prefixes. A dated slice loses history and
+  admission; A → T needs explicit identities/windows. Shared consumption is
+  dependency, not composition. No export or lossless round-trip claim.
+
 This **non-normative review** records observed Transitrix choices and proposed
 follow-ups for model authors and semantic-tool implementers. ArchiMate is the
 starting foundation; fidelity is one design consideration alongside useful
@@ -294,6 +309,17 @@ the nine architecture concepts and compatibility-separated recommendations.
   add a concept only for a demonstrated modeling case, not an inventory score.
 
 ### AM-012 — Introductory and canonical relation shapes need qualification
+
+**Current documentation correction**, based on source
+`7ff3de8d2335ebbf1606ac83104220ade453059b`: Modelling §1.2 now supplies a
+canonical `uses` REL (APPLICATION → TECHNOLOGY_SERVICE), admission/lifecycle
+fields and endpoint prerequisites, distinguishing inline links and view membership.
+Working the model §2 records `tools/lint.py`'s actual endpoint checks, owner
+warning and general schema/semantic gaps, separately from composition checks and
+`scripts/check-notations.mjs` documentation lint. No kinds, severities, parser
+acceptance or release pins change. Adapter and conformance evidence remain unknown.
+The finding below retains the historical comparison baseline, not the corrected
+example's current shape.
 
 - **Reference:** ArchiMate 3.2 N221 p. 2, Access; comparison of representation forms,
   not a claim that YAML syntax is specified by ArchiMate.

@@ -7,6 +7,8 @@ name: lint.py encoding regression test
 on:
   pull_request:
     paths:
+      - 'notations/CURRENT_VERSION.yaml'
+      - 'migrations/8.0-to-9.0/**'
       - 'tools/lint.py'
       - 'tools/tests/test_lint_encoding.py'
       - '.github/workflows/lint-encoding-test.yml'
@@ -33,3 +35,11 @@ jobs:
 
       - name: Run encoding regression test
         run: python tools/tests/test_lint_encoding.py
+
+      - name: Set up Node.js for migration checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run 8-to-9 migration regression tests
+        run: node --test migrations/8.0-to-9.0/test.mjs

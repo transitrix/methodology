@@ -81,3 +81,24 @@ For eligible modelled releases, [`assembled_on`](how-a-release-records-the-syste
 For generated documents, follow [recipe and render versioning](how-a-document-is-versioned.md) and [preservation of issued versions](how-to-preserve-issued-document-versions.md). A recipe version, model baseline and document issue answer different questions. Preserve the issued bytes: regeneration, especially with generated prose, need not reproduce them exactly.
 
 The useful retrieval questions are concrete: which model and rules produced this document; which tool versions were used for this build; and which issued outputs need assessment after a relevant input is found defective? Traceable provenance supports that assessment. It does not by itself prove compatibility, correctness or compliance.
+
+<a id="application-composition-candidate-migration"></a>
+
+## Migrating to application composition
+
+Check the [Methodology release record](https://github.com/transitrix/methodology/releases)
+and follow the [8.0 → 9.0 migration recipe](../migrations/8.0-to-9.0/).
+The closed REL vocabulary changes, but existing valid records need no field
+rewrite. The recipe updates the manifest pin only. Older consumers may reject
+the component TYPE or report REL-001 for composition. Confirm compatible tooling
+and run the temporal conformance checks on the exact versions you intend to use.
+Studio qualification and adopter migration are separate from the specification
+release. Keep the tested versions, entry points and observed results with the
+adopter's migration record.
+
+Retain a baseline, review standalone parts and explicit ownership windows, then
+validate full lifetime coverage before admission. Never automatically retype
+applications or infer composition from drawings or shared consumption.
+Transfer preserves the component ID: end the old link and start its successor
+on the next calendar day. Publication, installation and live migration require
+separate authority.

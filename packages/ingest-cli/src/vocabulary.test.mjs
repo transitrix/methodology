@@ -22,6 +22,18 @@ import {
   VocabularyError,
 } from './vocabulary.mjs';
 
+test('composition recognition does not establish temporal enforcement', () => {
+  const voc = loadVocabulary();
+  assert.deepEqual(elementPlacement(voc).APPLICATION_COMPONENT, {
+    type: 'APPLICATION_COMPONENT', mode: 'standalone', layer: '03_application',
+    folder: '03_application/application-components/', promotable: false,
+  });
+  assert.ok(relationKinds(voc).has('composition'));
+  assert.deepEqual(voc.relation_types.composition.from, ['APPLICATION', 'APPLICATION_COMPONENT']);
+  assert.deepEqual(voc.relation_types.composition.to, ['APPLICATION_COMPONENT']);
+  assert.deepEqual(voc.relation_types.uses.from, ['APPLICATION']);
+});
+
 const INGEST_CLI = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
 const REAL_VOCABULARY = fileURLToPath(new URL('../../../notations/vocabulary.yaml', import.meta.url));
 const REAL_PIN = fileURLToPath(new URL('../../../notations/CURRENT_VERSION.yaml', import.meta.url));

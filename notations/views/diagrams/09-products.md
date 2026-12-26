@@ -59,7 +59,7 @@ The reconstruction invariant applies: `render(Elements, view_config)` → Produc
 ```yaml
 notation: products
 spec_version: "0.2"
-methodology_version: "8.0.0"
+methodology_version: "9.0.0"
 id: PROD-ENTERPRISE-1
 name: "Human-readable title"    # required per CONTRACT.md §1.1
 generated_at: "YYYY-MM-DD"      # optional per CONTRACT.md §4

@@ -347,7 +347,13 @@ valid_from: "2024-01-01"
 valid_to: null
 ```
 
-A re-parenting event — a capability moved under a different parent in a re-org — produces **two** REL files: the old relation ends (`valid_to` set), and a new one starts (`valid_from` set to the same date, `to:` the new parent). The two REL files together capture the temporal event.
+A re-parenting event produces **two** REL files, retaining child identity and
+the old relation's history. Canonical day windows are inclusive at both ends
+([17-relations.md](../../elements/17-relations.md) §3.2). For transfer on D,
+close the old REL on D−1 and start a new ID with `to:` the new parent on D.
+For example, old `valid_to: "2026-06-30"`, new `valid_from: "2026-07-01"`:
+June 30 selects the old parent, July 1 the new. Ending and starting on July 1
+instead overlaps on that day. This introduces no parent-uniqueness validator.
 
 **Inline `children[]` — v0.x transitional.** The existing inline `children[]` field on capability entries (§12, §13) is the timeless inverse of `parent`. v0.x adopters MAY continue using `children[]` for authoring convenience while the relation files coexist for history; the renderer prefers REL files when both are present. `REL-004` will begin firing on inline `children[]` once an adopter's validator is configured to enforce post-migration. Adopters extracting hierarchy to REL files use `valid_from = capability.valid_from` as a sensible epoch for the initial relation.
 

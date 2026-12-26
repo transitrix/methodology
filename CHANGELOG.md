@@ -8,13 +8,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [9.0.0] — 2026-12-17
+
+Bump category: **MAJOR**. See the [published release notes](https://github.com/transitrix/methodology/releases/tag/v9.0.0) and the [8.0 → 9.0 migration recipe](migrations/8.0-to-9.0/).
+
+### Added
+
+- Independently addressable application components (`APPLICATION_COMPONENT`) and time-aware whole-to-part Composition (`composition`), with complete ownership coverage, stable identity across parent transfers, and temporal conformance fixtures (#688, #689).
+- Per-indicator risk-scale examples, shared diagram palette/settings and a caller-supplied HTML-to-PDF adapter with explicit binding contracts.
+
 ### Changed
 
-- Replace four expiring diagnostic-registry exemptions with checked historical
-  contextual cases and explicit inactive reservations. Existing diagnostic codes,
-  severities and runtime behavior remain unchanged; no proposed rule is enabled.
+- The closed relation vocabulary includes `composition`, requiring a MAJOR version. The 8-to-9 recipe changes only the manifest pin; semantic changes and tooling alignment require review.
+- Knowledge Store separates retained Field evidence, curated knowledge and source descriptors under `sources/`, retaining uploaded originals alongside descriptors. Existing stores can [move cards while preserving old citations](patterns/knowledge-store.md#move-existing-source-cards).
+- ReqIF workflow/revision metadata remain inert; metadata that cannot round-trip through YAML is rejected. Package-local admission and organisation lifecycle overlap guidance are clarified.
+- Replaced four expiring diagnostic-registry exemptions with checked historical contextual cases and explicit inactive reservations. Diagnostic codes, severities and runtime behaviour are unchanged; no proposed rule is enabled.
 
-- New Field evidence goes through Ingest from a file or notes in chat. Knowledge Store saves new uploads beside their cards in `sources/` and links to web or corporate originals. Existing stores can [move cards while preserving old citations](patterns/knowledge-store.md#move-existing-source-cards). The [onboarding setup](transitrix/skills/onboard/SKILL.md#step-2--scaffold-the-repo) and [adoption health review](guides/adoption-health-profile.md#check-source-traceability) cover the new layout.
+### Compatibility and qualification
+
+- The recipe never infers ownership, converts applications into components or repairs model data. Preserve existing model fields and review the migration guide and prior diagnostics.
+- This Methodology release does not certify component authoring, diagrams, exact-ID search/navigation or inventory/compliance populations in released Studio. Studio support requires separate qualification; the Methodology pin does not update Studio or its vendored vocabulary.
+- Reference-adopter upgrades require a separate reviewed proposal and acceptance. No automatic Acme migration is included. No ArchiMate XML export capability is certified.
+- Earlier candidate check logs remain in the [tagged changelog](https://github.com/transitrix/methodology/blob/v9.0.0/CHANGELOG.md#qualification-status). The published release notes record the final release checks and their scope.
 
 ## [8.0.0] — 2026-11-08
 

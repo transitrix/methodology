@@ -6,6 +6,15 @@ This document also defines four organisation-level contracts shared across all n
 
 A change to the rules below applies to all notations simultaneously — they should be edited here, not duplicated into each spec.
 
+**Application composition contract 1.**
+REL-002 checks resolved admitted endpoint TYPEs; REL-003 checks entire-window
+containment. SCHEMA_INVALID (§18.6) additionally covers composition self-links,
+overlapping duplicates, concurrent parents, coverage gaps and simultaneous cycles.
+This contract extends schema constraints beyond local shape/type checks. Include
+expected/actual invariant, field path, affected IDs, all contributing REL IDs and
+a witness date/interval (the uncovered lifetime for an orphan). Recognition alone
+does not establish enforcement. Existing severities are unchanged.
+
 ---
 
 ## 1. Required header
@@ -1006,7 +1015,7 @@ Structural layout of a view document:
 ```yaml
 notation: dgca                # §1 — required header
 spec_version: "0.1"           # §1 — optional header
-methodology_version: "8.0.0"  # manifest-pinned methodology version
+methodology_version: "9.0.0"  # manifest-pinned methodology version
 name: "Retail strategy chain" # §1.1 — required document name
 
 view:                         # view identity block — id only; name lives at root per §1.1

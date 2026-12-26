@@ -132,6 +132,9 @@ const ID1_EXCLUDED_FILES = new Set([IDS_AND_REFERENCES_PATH, CONVENTIONS_PATH]);
 
 // Files that legitimately carry a non-SoT methodology_version (placeholders).
 const VERSION_PIN_ALLOWLIST = new Set([
+  'migrations/8.0-to-9.0/fixtures/before/transitrix.yaml', // fixed migration source
+  'migrations/8.0-to-9.0/fixtures/after/transitrix.yaml', // fixed migration target
+  'migrations/8.0-to-9.0/README.md', // source and target documentation
   'migrations/7.0-to-8.0/fixtures/before/transitrix.yaml', // fixed migration source
   'migrations/7.0-to-8.0/fixtures/after/transitrix.yaml', // fixed migration target
   'migrations/7.0-to-8.0/README.md', // documents source and target pins
