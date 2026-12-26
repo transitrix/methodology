@@ -79,6 +79,12 @@ Why multi-tenant: a single repository can hold an entire portfolio of organisati
 
 An optional root `CHANGELOG.md`, outside the model zones, records methodology upgrades, notation/validation coverage changes, and tooling or layout conventions. See [Record repository changes](../guides/how-to-record-repository-changes.md) for a plain convention and complete synthetic example. This log is separate from model-data history, issued-document history and Methodology's own release changelog; it requires no repository-version field.
 
+### 1.3 Optional graph-viewer tooling
+
+**Non-normative recommendation:** If you keep a graph viewer or its setup files in the repository, use `tools/graph-explorer/` relative to the **model root** (the directory containing `transitrix.yaml`). The directory is optional. Keep its contents outside the model zones (`canon/`, `field/`, and `codex/`) and `views/`.
+
+A small README with a version-pinned download link is normally enough. A downloaded standalone viewer can open the model root without residing inside that repository. This convention requires neither a particular viewer nor a checkout, directory creation, tool installation, or candidate release.
+
 ---
 
 **Next:** [`03-modelling.md`](03-modelling.md) — how to write elements and relations.
