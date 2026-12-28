@@ -7,6 +7,11 @@
     "transitrix-ingest": "./ingest.mjs",
     "transitrix-intake-profile": "./intake-profile.mjs"
   },
+  "scripts": {
+    "diagnose:tools": "node --input-type=module -e 'import {realpathSync,readFileSync,accessSync,constants} from \"node:fs\"; import {delimiter,resolve} from \"node:path\"; import {createHash} from \"node:crypto\"; const identity=path=>{try{accessSync(path,constants.X_OK);const executable=realpathSync(path);return {path,executable,sha256:createHash(\"sha256\").update(readFileSync(executable)).digest(\"hex\")};}catch(error){return {path,error:error.code||error.message};}}; console.log(JSON.stringify({tool:\"node\",...identity(process.execPath),version:process.version,PATH:process.env.PATH,NODE_OPTIONS:process.env.NODE_OPTIONS||null,npm_node_execpath:process.env.npm_node_execpath||null,npm_node_identity:process.env.npm_node_execpath?identity(process.env.npm_node_execpath):null,requested_candidates:process.argv.slice(1).map(identity),path_candidates:(process.env.PATH||\"\").split(delimiter).map(dir=>identity(resolve(dir,process.platform===\"win32\"?\"node.exe\":\"node\")))},null,2));'",
+    "qualify": "node --test src/intake-profile.test.mjs && python3 ../../transitrix/skills/knowledge-store/tests/test_knowledge_store_integrity.py"
+  },
+  "sealedNodeDiagnostic": "/usr/bin/python3 -I -c 'import hashlib,json,os,shutil,sys; from pathlib import Path\np=shutil.which(\"node\")\npaths=[p,*sys.argv[1:],\"/usr/bin/node\",\"/usr/local/bin/node\",os.environ.get(\"npm_node_execpath\")] + [str(Path(d or \".\") / \"node\") for d in os.get_exec_path()]\nrecords=[]\nfor value in dict.fromkeys(paths):\n if value is None: continue\n record={\"path\":value}\n try:\n  executable=Path(value).resolve(strict=True)\n  record.update(executable=str(executable),sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),executable_access=os.access(executable,os.X_OK))\n except OSError as error: record[\"error\"]=str(error)\n records.append(record)\nprint(json.dumps({\"resolver\":\"python shutil.which\",\"resolved_node\":p,\"PATH\":os.environ.get(\"PATH\"),\"NODE_OPTIONS\":os.environ.get(\"NODE_OPTIONS\"),\"candidates\":records},indent=2))'",
   "engines": {
     "node": ">=20"
   },
