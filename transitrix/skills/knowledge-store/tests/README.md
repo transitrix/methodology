@@ -31,11 +31,23 @@ before moving source cards or validating the migrated layout. Preserve explicit
 legacy redirects. Update the separately vendored whole-repository validator as
 required. This does not establish support in Studio's separately released CLI.
 
-The sealed project check currently stops before tests with `Methodology check
-tool drift: node`. The runner owner must restore the sealed Node executable or
-reconcile its pin; product tests cannot repair that prerequisite. A successful
-qualification run, project-standard checks and independent review remain gates;
-no release readiness or adoption is inferred from patch applicability.
+The supplied project-standard receipt for source head
+`c58fea93122e518f7beaf5b70185be5ed8578a13` reports success. It does not establish
+that the installed-artifact qualification or the intake-profile and Knowledge
+Store integrity suites ran. After applying this increment, the runner must run
+project-standard again on the resulting exact head, plus:
+
+```bash
+npm --prefix packages/ingest-cli run qualify
+```
+
+Retain the complete command, stdout, stderr and exit status (including failed
+runs), the resulting Git head and working-tree diff with the test diagnostics.
+The qualification command runs both suites; expected success is exit 0, not
+merely a successful package build. Qualification and independent review of that
+exact head remain gates; no release readiness or adoption is inferred here.
+The Node tool-drift failure below is historical troubleshooting, not the current
+project-standard result. If it recurs, its next owner is the sealed runner owner.
 
 For runner triage, run `npm --prefix packages/ingest-cli run diagnose:tools`
 in the failing runner environment. This standalone diagnostic does not require
