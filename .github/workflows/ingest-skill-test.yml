@@ -65,6 +65,11 @@ jobs:
       - name: Run ID grammar unit tests
         run: node --test packages/ingest-cli/src/ids.test.mjs
 
+      - name: Fetch and verify historical qualification tools
+        run: |
+          git fetch --no-tags --depth=1 origin refs/tags/v8.0.0:refs/tags/v8.0.0
+          test "$(git rev-parse 'refs/tags/v8.0.0^{commit}')" = 27cc5c302c9dfb9f66d184c003007f5527b1010e
+
       - name: Run Ingest pipeline test (deterministic)
         run: python transitrix/skills/ingest/tests/test_ingest_integrity.py
 
